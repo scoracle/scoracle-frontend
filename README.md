@@ -119,7 +119,7 @@ npm run test:browser # Browser products and interactions against preview
 npm run preview:stop
 npm run cf:types     # Regenerate Worker bindings
 npm run cf:deploy:dry # Build and validate deployment bundle without deploying
-npm run fetch-data  # Refresh bundled entities and sitemap
+npm run fetch-data  # Refresh sitemap from Postgres (libpq PG* settings); no bundled directory
 ```
 
 `SCORACLE_TEST_ORIGIN` changes the browser suite's target. Pass an origin directly

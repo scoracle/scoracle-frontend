@@ -1,25 +1,11 @@
-/**
- * generate-sitemap.mjs — rebuild public/sitemap.xml from the bundled entity
- * directory (public/data/entities.json, produced by `npm run fetch-data`).
- *
- * Static pages first, then one slugged path-based profile URL per entity
- * (`/profile/{sport}/{type}/{id}-{slug}` — same shape as
- * src/lib/utils/profile-url.ts; keep slugify in sync with slugifyName there).
- * Before this existed the sitemap advertised 7 URLs — including a bare
- * /profile that rendered blank — which read as a near-empty site to
- * crawlers and the AdSense review. ~16k entities is well inside the 50k-URL
- * single-sitemap limit.
- *
- * Run after each `npm run fetch-data`:  node scripts/generate-sitemap.mjs
- */
-
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "https://scoracle.com";
-const API_URL = "https://api.scoracle.com/api/v1/entities";
+
 
 // Keep in sync with slugifyName in src/lib/utils/profile-url.ts.
 function slugifyName(name) {
@@ -39,9 +25,11 @@ const STATIC_PAGES = [
   { path: "/about", changefreq: "monthly", priority: "0.5" },
 ];
 
-const res = await fetch(API_URL, { headers: { Accept: "application/json" } });
-if (!res.ok) throw new Error(`entities: HTTP ${res.status}`);
-const { entities } = await res.json();
+// Use libpq's PG* settings, or pipe the same query output from the database host.
+const rows = process.argv.includes("--stdin") ? readFileSync(0, "utf8") : execFileSync("psql",
+  ["-XAt", "-v", "ON_ERROR_STOP=1", "-f", join(root, "scripts/sitemap-profiles.sql")],
+  { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+const entities = rows.trim().split("\n").map(line => JSON.parse(line));
 
 const urls = STATIC_PAGES.map(
   (p) => ({ loc: `${ORIGIN}${p.path}`, changefreq: p.changefreq, priority: p.priority }),
