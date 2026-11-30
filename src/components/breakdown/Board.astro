@@ -1,0 +1,23 @@
+---
+interface Props { filters: URLSearchParams }
+const { filters } = Astro.props;
+---
+<section class="breakdown">
+  <h1>Breakdown</h1>
+  <p>Explore the Scout’s published team readings. Each slice shows where a measurement stood among its peers.</p>
+  <form action="/breakdown" method="get" aria-label="Filter readings">
+    <label>Team <input name="team" value={filters.get('team')} maxlength="160" placeholder="Exact team name" /></label>
+    <label>Season <input name="season" value={filters.get('season')} inputmode="numeric" pattern="[1-9][0-9]{3}" placeholder="e.g. 2026" /></label>
+    <label>League <input name="league" value={filters.get('league')} maxlength="160" placeholder="Exact league name" /></label>
+    <button>Apply filters</button><a href="/breakdown">Clear</a>
+  </form>
+  <div class="cards"><slot /></div>
+</section>
+<style>
+  .breakdown { position: relative; max-width: 75rem; margin: auto; padding: 2rem 1rem; }
+  h1 { font-family: var(--font-display); }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin: 2rem 0; }
+  label { display: grid; gap: .25rem; font-family: var(--font-ui); }
+  input, button { padding: .5rem; font: inherit; color: var(--text); background: var(--surface-staging); border: 1px solid var(--border); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+</style>

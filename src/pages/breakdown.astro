@@ -1,0 +1,26 @@
+---
+import { env } from 'cloudflare:workers';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Board from '../components/breakdown/Board.astro';
+import Card, { type Props as Reading } from '../components/breakdown/Card.astro';
+import { readProduct } from '../lib/product.server';
+
+const filters = new URLSearchParams(Astro.url.search);
+for (const key of ['team', 'season', 'league']) {
+  if (filters.getAll(key).length === 1 && !filters.get(key)?.trim()) filters.delete(key);
+}
+const reply = await readProduct(Astro.request, `breakdown?${filters}`, env);
+const data = reply.ok ? await reply.json() : null;
+const cards: Reading[] = Array.isArray(data) ? data : [];
+const status = Array.isArray(data) ? 200 : reply.status === 400 ? 400 : 502;
+Astro.response.status = status;
+---
+<SiteLayout title="Breakdown · Scoracle" description="Explore published team scouting readings by team, season and league.">
+  <Board filters={filters}>
+    {status === 400 ? <p>Use an exact team or league name and a four-digit season.</p>
+      : status !== 200 ? <p>Published readings are unavailable. Please try again.</p>
+      : cards.length === 0 ? <p>No published readings match these filters.</p>
+      : <><p class="result-note">Showing up to 12 of the latest matching readings.</p>{cards.map(card => <Card {...card} />)}</>}
+  </Board>
+</SiteLayout>
+<style>.result-note { grid-column: 1 / -1; }</style>

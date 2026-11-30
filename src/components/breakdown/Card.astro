@@ -1,0 +1,32 @@
+---
+import PizzaChart, { type PizzaChartStat } from '../PizzaChart';
+export interface Props {
+  team: string; league: string | null; sport: string; season: number;
+  reporting_date: string; headline: string | null; body: string; stats: PizzaChartStat[];
+}
+const card = Astro.props;
+---
+<article>
+  <header>
+    <small>{card.league ?? `${card.sport} · competition unspecified`} · {card.season} · <time datetime={card.reporting_date}>{card.reporting_date}</time></small>
+    <h2>{card.team}</h2>
+  </header>
+  {card.headline && <h3>{card.headline}</h3>}
+  <p>{card.body}</p>
+  <div class="chart" aria-hidden="true"><PizzaChart stats={card.stats} client:visible /></div>
+  <details>
+    <summary>Chart measurements</summary>
+    <table>
+      <thead><tr><th>Measure</th><th>Value</th><th>Percentile</th></tr></thead>
+      <tbody>{card.stats.map(stat => <tr><th scope="row">{stat.label}</th><td>{stat.value}</td><td>{stat.percentile}</td></tr>)}</tbody>
+    </table>
+  </details>
+</article>
+<style>
+  article { padding: 1.25rem; background: var(--surface-staging); border: 1px solid var(--border); }
+  small { color: var(--text-secondary); }
+  h2 { margin: .25rem 0; }
+  .chart { height: 22rem; max-width: 32rem; margin: auto; }
+  summary { cursor: pointer; }
+  th, td { text-align: start; padding: .25rem .5rem; }
+</style>

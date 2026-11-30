@@ -5,7 +5,8 @@ export async function readProduct(request: Request, path: string, bindings: { SC
   const signal = AbortSignal.any([request.signal, deadline]);
   const headers = new Headers();
   if (bindings.SCORACLE_INTERNAL_KEY) headers.set('X-Scoracle-Internal-Key', bindings.SCORACLE_INTERNAL_KEY);
-  const url = `https://api.scoracle.com/api/v1/${path}`;
+  const origin = import.meta.env.DEV && import.meta.env.SCORACLE_DEV_API_ORIGIN || 'https://api.scoracle.com';
+  const url = `${origin}/api/v1/${path}`;
   const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
   try {
     let response = await fetch(url, { headers, signal, redirect: 'manual', cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': -1 } } });
