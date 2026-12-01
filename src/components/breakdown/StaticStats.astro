@@ -1,0 +1,29 @@
+---
+import { env } from 'cloudflare:workers';
+import { readProduct } from '../../lib/product.server';
+import { breakdownMeasures, measurementRows } from '../../lib/data/breakdown-measures';
+import { createProfileContext } from '../../lib/profile-context';
+import type { StatsResponse } from '../../lib/data/stats';
+import type { ProfilePathParts } from '../../lib/utils/profile-url';
+import StatsTable from './StatsTable';
+
+interface Props extends ProfilePathParts { name: string }
+const { sport, type, id, name } = Astro.props;
+const ctx = createProfileContext(Astro.props, Astro.url.search, 'breakdown');
+async function stats(entityId: string, season: number | null) {
+  const reply = await readProduct(Astro.request, `${sport}/${type}/${entityId}/breakdown${season ? `?season=${season}` : ''}`, env);
+  if (!reply.ok) return null;
+  return await reply.json() as StatsResponse | null;
+}
+const primary = await stats(id, ctx.season());
+const season = ctx.season() ?? primary?.rating?.season ?? primary?.season;
+const vs = ctx.vs();
+const other = vs && season ? await stats(vs, season) : null;
+const measures = (s: StatsResponse | null) => s?.rating?.season === season
+  ? breakdownMeasures(s?.rating, ctx.rateMode(), ctx.scope(), ctx.scoreModel()) : [];
+const left = measures(primary), right = measures(other);
+---
+{left.length && (!vs || right.length) ? <section>
+  <h2>{season} season</h2>
+  <StatsTable rows={measurementRows(left, right)} primary={name} opponent={vs ? `${type} #${vs}` : undefined}/>
+</section> : <p>No statistics available for this selection.</p>}

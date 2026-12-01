@@ -42,23 +42,23 @@ export interface StatsRating {
      *  card's team line so it tracks the selected season, not a stale seed year. */
     team: RatingTeam | null;
     /** Team cohort attributes (for the Leaders scope filter); null for players. */
-    conference: string | null;
-    division: string | null;
+    conference?: string | null;
+    division?: string | null;
     /** Raw season composite (served as `rating` since the card-contract/rating
      *  rename; was `rating_composite`). */
-    rating: number | null;
+    rating?: number | null;
     /** All-time percentile of the season Composite (0-100, higher = better).
      *  Served as `rating_rank` (was `rating_composite_rank`). */
-    rating_rank: number | null;
+    rating_rank?: number | null;
     /** Magnitude score of the season Composite (0-100, ~50 = average, SD 10) —
      *  the displayed Rating. Served as `rating_score` (was `rating_composite_score`). */
-    rating_score: number | null;
+    rating_score?: number | null;
     /** Per-datapoint breakdown — what the Composite + Specialist cards render. */
     rating_breakdown: RatingDatapoint[];
     /** TEAMS ONLY (backend migration 037): per-category sub-score + percentile,
      *  `{ facet -> { z, pct } }` (offense/defense), served ready-made. Null for
      *  players (display-only facets like discipline/squad carry no category score). */
-    rating_categories: Record<string, {
+    rating_categories?: Record<string, {
         z: number;
         pct: number;
     }> | null;
@@ -66,11 +66,11 @@ export interface StatsRating {
      *  position (players); conference/division (NBA/NFL teams); league (football).
      *  The scope dropdown picks which percentile the Composite headline shows; "all"
      *  uses rating_composite_rank. Null when the entity has no cohort. */
-    rating_scoped_ranks: Record<string, number> | null;
+    rating_scoped_ranks?: Record<string, number> | null;
     /** Magnitude-score parallel to rating_scoped_ranks: `{ scope -> 0-100 score }`
      *  (position/conference/division/league). The scope dropdown picks which score the
      *  Composite headline shows; "all" uses rating_composite_score. Null when no cohort. */
-    rating_scoped_scores: Record<string, number> | null;
+    rating_scoped_scores?: Record<string, number> | null;
     /** PLAYERS ONLY (backend migrations 042 + 045): alternate rate-mode ratings,
      *  keyed by mode — NBA `per_36` + `per_season`, football `per_90` + `per_game`,
      *  NFL `per_game` (the uniform Per Season/Game/X vocabulary). Each block
@@ -78,14 +78,14 @@ export interface StatsRating {
      *  scoped_ranks) computed within that mode's population. The Per-X dropdown picks
      *  which block the Composite/Specialist cards render; "default" uses the columns
      *  above. Null for teams / unrated. */
-    rating_modes: Record<string, RatingModeBlock> | null;
+    rating_modes?: Record<string, RatingModeBlock> | null;
     /** PLAYERS ONLY (backend migration 046): fantasy-points headline, pre-expanded by
      *  rate mode (`default` + the sport's siblings). `points` = box-score fantasy points
      *  (PPR NFL / DraftKings NBA), `rank` = its positionless percentile, `scoped_ranks` =
      *  per-cohort percentile (currently `position`). The Regular|Fantasy model selector
      *  + the rate selector pick which block the Composite headline shows. Null for teams
      *  / sports without a fantasy preset / unrated. */
-    fantasy: Record<string, FantasyBlock> | null;
+    fantasy?: Record<string, FantasyBlock> | null;
     /** Players + teams (backend migrations 047 + 055 + 056): counting-stat template
      *  for the Composite pizza, pre-expanded by rate mode. NFL offensive skill + NBA
      *  players carry unfaceted templates (facet null → the Fantasy-mode single pizza);
@@ -95,12 +95,12 @@ export interface StatsRating {
      *  falls back). Null elsewhere (NFL defense, unknown positions) → the card keeps
      *  its z-score pizza. Each wedge carries the raw stat + cohort percentile
      *  (within-position for players, sport-wide for teams). */
-    template: Record<string, TemplateStat[]> | null;
+    template?: Record<string, TemplateStat[]> | null;
     /** Players + teams (backend migrations 055 + 056): EVERY percentile-ranked base
      *  stat for this entity — default rate mode only — labeled/faceted/sorted from
      *  stat_definitions. The generic data layer behind future datapoint surfaces;
      *  nothing renders it yet. Null for unranked entities. */
-    datapoints: DatapointStat[] | null;
+    datapoints?: DatapointStat[] | null;
 }
 /** One rate-mode's fantasy headline (backend migration 046). */
 export interface FantasyBlock {
@@ -180,8 +180,8 @@ export function ratingForMode(r: StatsRating, mode: string): RatingView {
             scoped_scores: m.scoped_scores ?? null,
         };
     return {
-        composite_rank: r.rating_rank,
-        composite_score: r.rating_score,
+        composite_rank: r.rating_rank ?? null,
+        composite_score: r.rating_score ?? null,
         breakdown: r.rating_breakdown ?? [],
         scoped_ranks: r.rating_scoped_ranks ?? null,
         scoped_scores: r.rating_scoped_scores ?? null,
@@ -221,7 +221,7 @@ export interface StatEvent {
     start_time: string;
     /** Raw per-event composite z-score (served as `rating` since the
      *  card-contract/rating rename; was `rating_composite`). */
-    rating: number;
+    rating?: number;
     /** 0-100 positionless percentile of this event's composite z within the
      *  (sport, season) event population (backend migration 029) — what the
      *  sparkline plots, same 0-100 scale as the vibe line. Served as
@@ -229,17 +229,17 @@ export interface StatEvent {
     rating_pct: number;
 }
 export interface StatsResponse {
-    page: "stats";
+    page: "scouting" | "breakdown";
     sport: string;
     entity_type: string;
     entity_id: number;
     season: number;
     /** Seasons (newest-first) that have a rated row for this entity — powers the
      *  profile year selector. The backend guarantees each resolves to data. */
-    available_seasons: number[];
+    available_seasons?: number[];
     /** Null when the entity has no rated season in scope — the Card renders a
      *  not-enough-data empty state in that case. */
     rating: StatsRating | null;
     /** Per-event series, newest-first. Empty when unrated. */
-    events: StatEvent[];
+    events?: StatEvent[];
 }

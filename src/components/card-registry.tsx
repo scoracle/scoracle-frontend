@@ -2,8 +2,6 @@
 import type { JSX } from "solid-js";
 import type { ProfileTab } from "../lib/profile-context";
 import type { EntityType } from "../lib/types";
-/** A view control this card declares for the NavWell conditions line below the tab rail. */
-export type CardControl = "model" | "rate" | "scope" | "season" | "compare" | "view";
 import ScoutingCard from "./ScoutingCard";
 import NarrativesCard from "./NarrativesCard";
 import TransfersCard from "./TransfersCard";
@@ -23,14 +21,12 @@ export interface CardDef {
      *  (`<LoadingCard label={label} />` — ReadingTable supplies it). */
     fallback?: () => JSX.Element;
     showFor?: (type: EntityType) => boolean;
-    controls?: readonly CardControl[];
 }
 export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
     {
         id: "scouting",
         label: "Scouting",
         body: () => <ScoutingCard />,
-        controls: ["model", "rate", "scope", "season", "compare"],
     },
     {
         id: "narratives",

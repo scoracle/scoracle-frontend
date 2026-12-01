@@ -1,4 +1,4 @@
-import type { RatingDatapoint, RatingModeBlock } from "./stats";
+import type { RatingDatapoint } from "./stats";
 export type { RatingDatapoint } from "./stats";
 export interface RatingScores {
     season: number;
@@ -13,10 +13,9 @@ export interface RatingScores {
     rating_score: number | null;
     /** Per-datapoint breakdown; the card filters to in_spec / is_specialty. */
     rating_breakdown: RatingDatapoint[];
-    /** PLAYERS ONLY: per-X rate-mode blocks. */
-    rating_modes: Record<string, RatingModeBlock> | null;
 }
 export interface StatCommentary {
+    card_score?: number | null;
     body: string;
     /** The Scout's tweet-sized hook (the card contract, mig 226/232) — the
      *  report card's title line. Null for rows generated before the rollout. */

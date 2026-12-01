@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('Astro identity details survive hydration while team and image behavior stay live', async ({ page }) => {
   await page.route('**/api/*', route => {
     const key = new URL(route.request().url()).pathname;
-    return route.fulfill({ json: key === '/api/stats' ? {
+    return route.fulfill({ json: key === '/api/scouting' ? {
       rating: { team: { id: 8, name: 'Season team' } }, available_seasons: [], events: [],
     } : null });
   });

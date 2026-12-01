@@ -14,13 +14,14 @@ interface SearchBarProps {
   onPick?: (entity: AutocompleteEntity) => void;
   placeholder?: string;
   compact?: boolean;
+  section?: 'profile' | 'breakdown';
 }
 
 export default function SearchBar(props: SearchBarProps) {
   const directory = createProduct<{ results: Parameters<typeof parseEntities>[0] }>();
   const [mounted, setMounted] = createSignal(false);
   const [query, setQuery] = createSignal('');
-  const canSearch = () => query().trim().length >= 2;
+  const canSearch = () => query().trim().length >= 2 && query().trim().length <= 80;
   const [selected, setSelected] = createSignal(-1);
   const [open, setOpen] = createSignal(false);
   const [nameIndex, setNameIndex] = createSignal(0);
@@ -31,14 +32,15 @@ export default function SearchBar(props: SearchBarProps) {
     return state.status === 'success' ? parseEntities(state.data?.results ?? [], props.sport) : [];
   });
   const placeholder = () => props.placeholder ?? (props.storyNames?.length ? `Whose story? Try ${props.storyNames[nameIndex() % props.storyNames.length]}` : 'Whose story?');
-  const href = (entity: AutocompleteEntity) => profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id, { name: entity.name });
+  const href = (entity: AutocompleteEntity) => profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id,
+    { name: entity.name, section: props.section });
   let input!: HTMLInputElement;
   let anchor!: HTMLDivElement;
   let dropdown!: HTMLDivElement;
   let blurTimer: ReturnType<typeof setTimeout> | undefined;
   function load(): void {
     const trimmed = query().trim();
-    if (trimmed.length < 2) {
+    if (!canSearch()) {
       pendingLoad = directory.load(null);
       return;
     }
@@ -121,12 +123,13 @@ export default function SearchBar(props: SearchBarProps) {
     }
   }
   return <div ref={anchor} class="search-bar" classList={{ "search-bar-hero": !props.compact, "search-bar-compact": !!props.compact }}>
-    <form class="search-bar-form" onSubmit={event => event.preventDefault()}>
+    <form action={props.section === 'breakdown' ? '/breakdown' : undefined} method="get" class="search-bar-form" onSubmit={event => event.preventDefault()}>
       <Icon name="search" class="search-bar-icon" size={22} />
-      <input ref={input} value={query()} type="text" role="combobox" aria-label="Search players and teams"
-        aria-autocomplete="list" aria-expanded={open()} aria-controls="home-search-results"
+      <input ref={input} value={query()} type="text" name={props.section === 'breakdown' ? 'q' : undefined} maxlength={80}
+        role={mounted() ? 'combobox' : undefined} aria-label="Search players and teams"
+        aria-autocomplete={mounted() ? 'list' : undefined} aria-expanded={mounted() ? open() : undefined} aria-controls={open() && directory.state().status === 'success' ? 'home-search-results' : undefined}
         aria-activedescendant={open() && selected() >= 0 ? `home-search-${selected()}` : undefined}
-        disabled={!mounted()} aria-busy={canSearch() && directory.state().status === 'pending'} placeholder={placeholder()}
+        disabled={props.section !== 'breakdown' && !mounted()} aria-busy={open() && directory.state().status === 'pending'} placeholder={placeholder()}
         class="search-bar-input" autocomplete="off"
         onInput={() => { setQuery(input.value); setSelected(-1); setOpen(canSearch()); load(); }}
         onFocus={() => { clearTimeout(blurTimer); if (canSearch()) setOpen(true); }}
@@ -141,7 +144,7 @@ export default function SearchBar(props: SearchBarProps) {
         <Show when={suggestions().length} fallback={<div class="search-no-results" role="status">No results found</div>}>
           <For each={suggestions()}>{(entity, index) =>
             <a href={props.onPick ? undefined : href(entity)} id={`home-search-${index()}`} role="option" aria-selected={selected() === index()} tabindex={-1}
-              onClick={event => { if (props.onPick) { event.preventDefault(); props.onPick(entity); close(); return; } if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button !== 1) close(); }}
+              onClick={event => { if (props.onPick) { event.preventDefault(); pick(entity); } }}
               class="search-suggestion-item" classList={{ selected: selected() === index() }}>
               <div class="search-suggestion-info"><div class="search-suggestion-name">{entity.name}</div><div class="search-suggestion-meta">{detail(entity)}</div></div>
               <span class="search-suggestion-sport">{!props.compact && getSportDisplay(entity.sport || 'nba')} {entity.type === 'player' ? 'Player' : 'Team'}</span>

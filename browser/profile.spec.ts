@@ -16,30 +16,46 @@ test('identity shell hydrates eight eager products once; tabs never refetch', as
   expect(calls).toHaveLength(8);
 });
 
-test('rate, comparison, season and zoom retain their controls', async ({ page }) => {
-  // Controls need a rated fixture; public API throttling is covered by the failure tests.
-  const breakdown = [{ label: 'Scoring', z: 1, pct: 90, in_comp: true, in_spec: true, sign: 1, facet: 'all', is_specialty: true, value: 30 }];
-  await page.route('**/api/stats?*', route => route.fulfill({ json: {
+test('Scouting keeps its basic reading; Breakdown owns rate, season, model, cohort and comparison', async ({ page }) => {
+  const breakdown = ['Scoring', 'Passing'].map((label, i) => ({ label, pct: i * 90, in_comp: true, facet: 'all', value: i * 30, scoped_pct: { position: i * 80 } }));
+  await page.route('**/api/scouting?*', route => route.fulfill({ json: {
+    events: [], rating: { season: 2025, rating_breakdown: breakdown.map(({ scoped_pct, ...point }) => point) },
+  } }));
+  await page.route('**/api/breakdown?*', route => route.fulfill({ json: {
     available_seasons: [2025, 2024], events: [],
     rating: {
       season: Number(new URL(route.request().url()).searchParams.get('season') ?? 2025),
       rating: 5, rating_rank: 90, rating_score: 68, rating_breakdown: breakdown,
+      datapoints: [{ key: 'touches', label: 'Touches', value: 0, pct: 15 }],
       rating_modes: { per_36: { rating: 5, rating_rank: 90, rating_score: 68, breakdown } },
+      fantasy: { default: { points: 15 }, per_36: { points: 20 } },
+      template: { per_36: breakdown.map(s => ({ ...s, key: s.label })) },
       rating_scoped_ranks: { position: 80 }, position: 'F', team: null,
     },
   } }));
+  await page.route('**/api/autofill?*', route => {
+    const q = new URL(route.request().url()).searchParams;
+    expect([q.get('sport'), q.get('type'), q.get('exclude_id')]).toEqual(['nba', 'player', '177']);
+    return route.fulfill({ json: { results: [{ id: 66, sport: 'nba', type: 'player', name: 'Test Centre' }] } });
+  });
+  await page.route('**/api/identity?*', route => route.fulfill({ json: { name: 'Test Centre' } }));
   await page.goto(aaron, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /^Rate:/ }).click();
-  await page.getByRole('option', { name: 'Per 36', exact: true }).click();
+  const face = page.locator('.reading-table-pane.active .pane-face');
+  await expect(face.locator('.pizza-chart-svg')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Compare:/ })).toHaveCount(0);
+  await face.focus(); await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: /Explore in Breakdown/ }).click();
+  await expect(page.getByRole('row', { name: /Touches/ })).toContainText('15');
+  await page.getByRole('combobox', { name: 'Rate', exact: true }).selectOption('per_36');
   await expect(page).toHaveURL(/rate=per_36/);
-  await page.getByRole('button', { name: /^Season:/ }).click();
-  const seasons = page.getByRole('listbox', { name: 'Season' }).getByRole('option');
-  if (await seasons.count() > 1) {
-    const year = (await seasons.nth(1).innerText()).trim(); await seasons.nth(1).click();
-    await expect(page).toHaveURL(new RegExp(`season=${year}`));
-  } else await page.keyboard.press('Escape');
+  await page.getByRole('combobox', { name: 'Season', exact: true }).selectOption('2024');
+  await page.getByRole('combobox', { name: 'Peer group' }).selectOption('position');
+  await page.getByRole('combobox', { name: 'Model', exact: true }).selectOption('fantasy');
+  await expect(page.locator('.entity-measures')).toContainText('Fantasy points: 20');
   await page.getByRole('button', { name: /^Compare:/ }).click();
-  await page.getByPlaceholder('Compare with another player…').fill('Jokic');
+  await page.getByPlaceholder('Compare with another player…').fill('Centre');
   const compare = page.getByRole('button', { name: /^Compare:/ });
   const dialog = page.getByRole('dialog', { name: 'Compare entities' });
   await expect(dialog).toHaveAttribute('id', (await compare.getAttribute('aria-controls'))!);
@@ -47,14 +63,23 @@ test('rate, comparison, season and zoom retain their controls', async ({ page })
   await page.getByPlaceholder('Compare with another player…').press('Enter');
   await expect(compare).toBeFocused();
   await expect(page).toHaveURL(/vs=\d+/);
-  await expect(page.getByRole('button', { name: /^Compare:/ })).toContainText('Jok');
-  const face = page.locator('.reading-table-pane.active .pane-face');
-  await face.focus(); await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Scoring/ })).toContainText('0 / 0');
+  await expect(page.getByRole('row', { name: /Passing/ })).toContainText('30 / 80');
+  await page.goBack();
+  await expect(page.locator('.butterfly-chart-svg')).toHaveCount(0);
+  await page.goForward();
+  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Season', exact: true })).toHaveValue('2024');
+  await compare.click();
+  await page.getByRole('button', { name: 'Clear comparison' }).click();
+  await expect(page).not.toHaveURL(/vs=/);
+  await expect(page.locator('.entity-measures .pizza-chart-svg')).toBeVisible();
 });
 
-for (const [product, tab] of [['report', 'Scouting'], ['vibe', 'Vibe'], ['stats', 'Scouting']]) {
+for (const [product, tab] of [['report', 'Scouting'], ['vibe', 'Vibe'], ['scouting', 'Scouting']]) {
   test(`${product} failure retains identity and siblings; retry stays local`, async ({ page }) => {
     let fail = true; let reads = 0;
     await page.route(`**/api/${product}?*`, route => { reads++; return fail

@@ -30,11 +30,10 @@ export function hasDeckContent(data: ProfileResults, mode: string, deck: Profile
         }
         case "momentum": {
             // Three sources, any one of which carries the card (MomentumCard.isEmpty).
-            const { stats, momentum: trends, summary } = data;
-            const ratedEvents = stats?.rating != null &&
-                (stats.events ?? []).some((e) => e.rating_pct != null);
+            const { momentum: trends, summary } = data;
+            const ratedEvents = (trends?.entity_event_scores ?? []).some(e => Number.isFinite(e.z));
             const sentiment = (trends?.entity_season_sentiment_series?.length ?? 0) > 0;
-            return ratedEvents || sentiment || summary?.summary != null;
+            return ratedEvents || !!trends?.measure_momentum?.length || sentiment || summary?.summary != null;
         }
         case "sigil": {
             // The Oracle needs a drawn archetype, and the draw needs a score.

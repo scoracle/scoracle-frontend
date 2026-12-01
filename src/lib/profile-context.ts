@@ -10,9 +10,10 @@ export function useProfile() {
   if (!value) throw new Error('Missing profile context');
   return value;
 }
-export function createProfileContext(identity: ProfilePathParts, initialSearch: string): ProfileContextValue {
-  const url = createUrlState(initialSearch);
+export function createProfileContext(identity: ProfilePathParts, initialSearch: string, section: 'profile' | 'breakdown' = 'profile'): ProfileContextValue {
+  const url = createUrlState(initialSearch, section === 'breakdown' ? 'pushState' : 'replaceState');
   const params = () => new URLSearchParams(url.search());
+  const condition = (key: string) => section === 'breakdown' ? params().get(key) : null;
   const activeTab = () => deriveInitialTab(params().get('tab') ?? undefined, params().get('newsView') ?? params().get('newsScope') ?? undefined);
   const setActiveTab = (tab: ProfileTab) => url.replaceAll({ tab: tab === DEFAULT_TAB ? null : tab, newsView: null, newsScope: null, week: null, year: null, date: null });
   onMount(() => {
@@ -21,15 +22,15 @@ export function createProfileContext(identity: ProfilePathParts, initialSearch: 
   return {
     sport: () => identity.sport, type: () => identity.type, id: () => identity.id,
     activeTab, setActiveTab,
-    season: () => { const n = Number(params().get('season')); return Number.isSafeInteger(n) && n > 0 ? n : null; },
+    season: () => { const year = condition('season'); return /^[1-9]\d{3}$/.test(year ?? '') ? Number(year) : null; },
     setSeason: value => url.replace('season', value == null ? null : String(value)),
-    scope: () => { const value = params().get('scope'); return ['position', 'conference', 'division', 'league'].includes(value ?? '') ? value as RatingScope : 'all'; },
+    scope: () => { const value = condition('scope'); return ['position', 'conference', 'division', 'league'].includes(value ?? '') ? value as RatingScope : 'all'; },
     setScope: value => url.replace('scope', value === 'all' ? null : value),
-    rateMode: () => { const value = params().get('rate'); return ['per_36', 'per_90', 'per_game', 'per_season'].includes(value ?? '') ? value as RateMode : 'default'; },
+    rateMode: () => { const value = condition('rate'); return ['per_36', 'per_90', 'per_game', 'per_season'].includes(value ?? '') ? value as RateMode : 'default'; },
     setRateMode: value => url.replace('rate', value === 'default' ? null : value),
-    scoreModel: () => params().get('model') === 'fantasy' ? 'fantasy' : 'regular',
+    scoreModel: () => condition('model') === 'fantasy' ? 'fantasy' : 'regular',
     setScoreModel: value => url.replace('model', value === 'regular' ? null : value),
-    vs: () => { const value = params().get('vs'); return value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null; },
+    vs: () => { const value = condition('vs'); return value && value !== identity.id && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null; },
     setVs: value => url.replace('vs', value || null),
   };
 }

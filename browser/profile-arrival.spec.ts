@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const probe = readFileSync(new URL('../tests/runtime/profile-arrival.js', import.meta.url), 'utf8');
 const products = {
-  stats: { available_seasons: [2025], events: [], rating: {
+  scouting: { available_seasons: [2025], events: [], rating: {
     season: 2025, rating: 5, rating_rank: 90, rating_score: 68,
     rating_breakdown: ['Scoring', 'Rebounding', 'Passing'].map(label => ({ label, z: 1, pct: 90, in_comp: true, in_spec: true, sign: 1, facet: 'all', value: 30 })),
   } },

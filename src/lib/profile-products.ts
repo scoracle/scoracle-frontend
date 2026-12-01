@@ -11,7 +11,7 @@ import type { MomentumSummaryResponse } from './data/momentum-summary';
 import type { SigilResponse } from './data/sigil';
 import { createProduct } from './product.ts';
 
-export function createProfileProducts(identity: { sport: string; type: string; id: string }, ctx?: ProfileContextValue, meta?: ResolvedMeta) {
+export function createProfileProducts(identity: { sport: string; type: string; id: string }, ctx?: ProfileContextValue, meta?: ResolvedMeta, section: 'profile' | 'breakdown' = 'profile') {
   const resources = {
     stats: createProduct<StatsResponse>(), report: createProduct<RatingResponse>(),
     news: createProduct<NewsResponse>(), transfers: createProduct<TransfersResponse>(),
@@ -20,14 +20,19 @@ export function createProfileProducts(identity: { sport: string; type: string; i
     comparisonStats: createProduct<StatsResponse>(), comparisonMeta: createProduct<ResolvedMeta>(),
   };
   type Key = keyof typeof resources;
-  const primary: Key[] = ['stats', 'report', 'news', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
+  const primary: Key[] = section === 'breakdown' ? ['stats'] : ['stats', 'report', 'news', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
   const seasonal: Key[] = ['stats', 'report', 'momentum', 'summary', 'comparisonStats'];
   function load(key: Key) {
     const comparison = key === 'comparisonStats' || key === 'comparisonMeta';
     if (comparison && !ctx?.vs()) return resources[key].load(null);
     const query = new URLSearchParams({ sport: identity.sport, type: identity.type, id: comparison ? ctx!.vs()! : identity.id });
-    if (seasonal.includes(key) && ctx?.season() != null) query.set('season', String(ctx.season()));
-    const endpoint = key === 'comparisonStats' ? 'stats' : key === 'comparisonMeta' ? 'identity' : key;
+    if (section === 'profile' && key === 'report') query.set('view', 'profile');
+    const season = key === 'comparisonStats' ? comparisonSeason() : ctx?.season();
+    if (key === 'comparisonStats' && section === 'breakdown' && season == null) return resources[key].load(null);
+    if (seasonal.includes(key) && season != null) query.set('season', String(season));
+    let endpoint: string = key === 'stats' ? 'scouting' : key;
+    if (key === 'comparisonMeta') endpoint = 'identity';
+    if (key === 'comparisonStats' || (section === 'breakdown' && key === 'stats')) endpoint = 'breakdown';
     return resources[key].load(`/api/${endpoint}?${query}`);
   }
   const read = <K extends Key>(key: K) => {
@@ -47,12 +52,13 @@ export function createProfileProducts(identity: { sport: string; type: string; i
     comparisonStats: () => read('comparisonStats') as StatsResponse | null,
     comparisonMeta: () => read('comparisonMeta') as ResolvedMeta | null,
   };
+  const comparisonSeason = () => ctx?.season() ?? (section === 'breakdown' ? reads.stats()?.rating?.season ?? reads.stats()?.season : null);
   if (ctx) {
     onMount(() => { for (const key of primary) void load(key); void load('comparisonStats'); void load('comparisonMeta'); });
     const season = createMemo(ctx.season);
     const vs = createMemo(ctx.vs);
-    createEffect(on(season, () => { for (const key of seasonal.filter(key => key !== 'comparisonStats')) void load(key); }, { defer: true }));
-    const comparisonKey = createMemo(() => `${vs() ?? ''}|${season() ?? ''}`);
+    createEffect(on(season, () => { for (const key of primary.filter(key => seasonal.includes(key))) void load(key); }, { defer: true }));
+    const comparisonKey = createMemo(() => `${vs() ?? ''}|${comparisonSeason() ?? ''}`);
     createEffect(on(comparisonKey, () => { void load('comparisonStats'); }, { defer: true }));
     createEffect(on(vs, () => { void load('comparisonMeta'); }, { defer: true }));
   }

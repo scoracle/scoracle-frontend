@@ -42,11 +42,12 @@ export function parseEntityIdParam(param: string | undefined): string | null {
 export function profilePath(sport: string, type: string, id: string | number, opts?: {
     name?: string | null;
     tab?: string;
+    section?: 'profile' | 'breakdown';
 }): string {
     const entityType: EntityType = type === "team" ? "team" : "player";
     const slug = slugifyName(opts?.name);
     const idSegment = slug ? `${id}-${slug}` : String(id);
-    const base = `/profile/${sport.toLowerCase()}/${entityType}/${idSegment}`;
+    const base = `/${opts?.section ?? 'profile'}/${sport.toLowerCase()}/${entityType}/${idSegment}`;
     return opts?.tab ? `${base}?tab=${opts.tab}` : base;
 }
 export interface ProfilePathParts {
@@ -56,9 +57,9 @@ export interface ProfilePathParts {
 }
 /** Parse a pathname into profile parts, or null when it isn't an entity
  *  profile path (wrong shape, unknown sport, or no numeric id). */
-export function parseProfilePath(pathname: string): ProfilePathParts | null {
-    const match = /^\/profile\/([^/]+)\/(player|team)\/([^/]+)\/?$/.exec(pathname);
-    if (!match)
+export function parseProfilePath(pathname: string, section: 'profile' | 'breakdown' = 'profile'): ProfilePathParts | null {
+    const match = /^\/(?:profile|breakdown)\/([^/]+)\/(player|team)\/([^/]+)\/?$/.exec(pathname);
+    if (!match || !pathname.startsWith(`/${section}/`))
         return null;
     const sport = match[1].toLowerCase();
     const id = parseEntityIdParam(match[3]);

@@ -5,6 +5,7 @@ import './AppTray.css';
 interface Props { pathname: string; sport?: string; entity?: RecentEntity }
 const { pathname, sport = 'nba', entity } = Astro.props;
 const isBoard = pathname === '/leaderboard';
+const isBreakdown = pathname === '/breakdown' || pathname.startsWith('/breakdown/');
 ---
 <scoracle-tray data-pathname={pathname} data-entity={entity ? JSON.stringify(entity) : undefined}>
   <nav aria-label="Scoracle navigation" class="app-tray">
@@ -29,11 +30,12 @@ const isBoard = pathname === '/leaderboard';
         <span class="app-tray-tip" aria-hidden="true">Leaderboard</span>
         {isBoard && <span class="app-tray-marker" aria-hidden="true" />}
       </a>
-      <a href="/breakdown" aria-label="Breakdown" aria-current={pathname === '/breakdown' ? 'page' : undefined}
-        class:list={['app-tray-row', { 'app-tray-current': pathname === '/breakdown' }]}>
+      <a href="/breakdown" aria-label="Breakdown" aria-current={isBreakdown ? 'page' : undefined}
+        class:list={['app-tray-row', { 'app-tray-current': isBreakdown }]}>
         <span class="app-tray-icon"><Icon name="search" /></span>
         <span class="app-tray-label" aria-hidden="true">Breakdown</span>
         <span class="app-tray-tip" aria-hidden="true">Breakdown</span>
+        {isBreakdown && <span class="app-tray-marker" aria-hidden="true" />}
       </a>
     </div>
     <div class="app-tray-recents" aria-label="Recently viewed" hidden>

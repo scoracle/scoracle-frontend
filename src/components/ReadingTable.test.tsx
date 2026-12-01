@@ -10,7 +10,7 @@ import {
   type RatingScope,
   type ScoreModel,
 } from "../lib/profile-context";
-import type { CardControl, CardDef } from "./card-registry";
+import type { CardDef } from "./card-registry";
 import ReadingTable from "./ReadingTable";
 
 const hoisted = vi.hoisted(() => ({
@@ -41,14 +41,12 @@ function pane(
   id: ProfileTab,
   label: string,
   body: () => JSX.Element,
-  controls: readonly CardControl[] = [],
 ): CardDef {
   return {
     id,
     label,
     body,
     fallback: () => <div>Loading {label}</div>,
-    controls,
   };
 }
 
@@ -381,10 +379,10 @@ describe("ReadingTable lift (pick up the card)", () => {
 });
 
 describe("ReadingTable controls", () => {
-  it("fails profile stat-backed controls closed without replacing panes", async () => {
+  it("links Scouting to Breakdown without offering scope controls on the card", async () => {
 
     hoisted.registry.push(
-      pane("scouting", "Scouting", () => <div data-testid="active-pane">Active scouting</div>, ["season"]),
+      pane("scouting", "Scouting", () => <div data-testid="active-pane">Active scouting</div>),
       pane("narratives", "Narratives", () => <div>Narratives body</div>),
     );
 
@@ -392,7 +390,7 @@ describe("ReadingTable controls", () => {
 
     expect(screen.getByTestId("active-pane").textContent).toBe("Active scouting");
     expect(screen.queryByRole("button", { name: /^Season:/ })).toBeNull();
-    expect(screen.queryByText("fixture controls outage")).toBeNull();
+    expect(screen.getByRole("link", { name: /Explore in Breakdown/ }).getAttribute("href")).toBe("/breakdown/nba/player/177");
   });
 
   });

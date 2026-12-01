@@ -1,0 +1,35 @@
+---
+import { env } from 'cloudflare:workers';
+import SiteLayout from '../../../../layouts/SiteLayout.astro';
+import Board from '../../../../components/breakdown/Board.astro';
+import EntityMeasures from '../../../../components/breakdown/EntityMeasures';
+import StaticStats from '../../../../components/breakdown/StaticStats.astro';
+import { readProduct } from '../../../../lib/product.server';
+import { resolveEntityMeta } from '../../../../lib/data/entity-meta';
+import { parseProfilePath } from '../../../../lib/utils/profile-url';
+import type { PlayerMeta, TeamMeta } from '../../../../lib/types';
+
+const entity = parseProfilePath(Astro.url.pathname, 'breakdown');
+if (!entity) return Astro.rewrite('/404');
+const { sport, type, id } = entity;
+const reply = await readProduct(Astro.request, `${sport}/${type}/${id}/meta`, env);
+const raw = reply.ok ? await reply.json() as PlayerMeta | TeamMeta | null : null;
+if (reply.ok && !raw) return Astro.rewrite('/404');
+if (!reply.ok) Astro.response.status = 503;
+const identity = raw && resolveEntityMeta(raw, sport, type);
+const tableUrl = new URL(Astro.url);
+tableUrl.searchParams.set('table', '1');
+---
+<SiteLayout title={`${identity?.name ?? 'Entity'} breakdown · Scoracle`} sport={sport}>
+    <Board scope={identity?.name}>
+      <a href="/breakdown">← Find another team or player</a>
+      {identity ? (Astro.url.searchParams.has('table') ? <StaticStats {...entity} name={identity.name} /> : <>
+          <EntityMeasures {...entity} identity={identity} initialSearch={Astro.url.search} client:load />
+          <noscript><a href={tableUrl.pathname + tableUrl.search}>View statistics table</a></noscript>
+        </>)
+        : <p role="alert">Entity unavailable. <a href={Astro.url.pathname + Astro.url.search}>Try again</a></p>}
+    </Board>
+</SiteLayout>
+<style>
+  a { display: inline-block; padding-top: 1rem; color: var(--text); font-weight: var(--weight-medium); }
+</style>

@@ -13,6 +13,15 @@ import { teamPalette } from '../../../../lib/utils/team-colors';
 import { readProduct } from '../../../../lib/product.server';
 const parts = parseProfilePath(Astro.url.pathname);
 if (!parts) return Astro.rewrite('/404');
+// Keep previously shared Scouting comparisons and conditions usable in their new home.
+const conditions = new URLSearchParams();
+for (const key of ['season', 'rate', 'model', 'scope', 'vs']) {
+  const value = Astro.url.searchParams.get(key);
+  if (value) conditions.set(key, value);
+}
+if (conditions.size && deriveInitialTab(Astro.url.searchParams.get('tab') ?? undefined) === 'scouting') {
+  return Astro.redirect(`${Astro.url.pathname.replace('/profile/', '/breakdown/')}?${conditions}`, 302);
+}
 const metaResponse = await readProduct(Astro.request, `${parts.sport}/${parts.type}/${parts.id}/meta`, env);
 if (!metaResponse.ok) {
   return new Response('Identity unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });

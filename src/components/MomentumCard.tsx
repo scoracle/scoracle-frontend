@@ -1,32 +1,7 @@
 import { useProfileReads, useProfileRead } from "../lib/profile-products";
-/**
- * MomentumCard — the entity's season Trends: two sparklines on one shared 0-100
- * axis, so on-court rating and public sentiment read against each other:
- *
- *   Composite — rating_pct per event [/stats]
- *   Vibe      — sentiment_avg per day          [/trends]
- *
- * Both series are tier-colored from their current score.
- *
- * The Composite 0-100 value is the positionless per-event percentile (backend
- * migration 029); the vibe value is the daily-averaged sentiment. X is a true
- * time axis (oldest left → newest right), shared by both series, so a per-game
- * rating dot and a per-day vibe dot line up by date.
- *
- * Uniform card contract (Scott, 2026-08-21): the Analyst's VERDICT — the
- * /momentum/summary blurb — is the card's text; the sparklines are one View
- * flip away in the rail (?view=chart). The old score row (Rating · Momentum ·
- * Vibe numerals, direction glyph) retired as noise. The card renders the
- * served verdict verbatim and never derives one locally; with no fresh
- * summary row the text view holds a quiet pending line (the sparklines still
- * carry the chart view).
- *
- * Data: getStats drives the rating line, getMomentum drives the vibe line,
- * and getMomentumSummary drives the verdict. Empty only when none exist.
- */
 import { createMemo, Show, For } from "solid-js";
 import { useProfile } from "../lib/profile-context";
-import { tierColor, tierColorScore } from "../lib/utils/tier-color";
+import { tierColor } from "../lib/utils/tier-color";
 import { createDeckScoreReader } from "../lib/deck-scores";
 import GemmaSummary from "./GemmaSummary";
 import Card from "./Card";
@@ -64,14 +39,16 @@ interface Spark {
 function buildSpark(rows: {
     t: number;
     v: number;
-}[], W: number, H: number): Spark | null {
+}[], W: number, H: number, centered = false): Spark | null {
     if (!rows.length)
         return null;
     const PAD_X = 8;
     const PAD_Y = 8;
     const plotW = W - PAD_X * 2;
     const plotH = H - PAD_Y * 2;
-    const yFor = (v: number) => PAD_Y + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+    const max = centered ? Math.max(1, ...rows.map(r => Math.abs(r.v))) : 100;
+    const min = centered ? -max : 0;
+    const yFor = (v: number) => PAD_Y + plotH * (1 - (v - min) / (max - min));
     const ts = rows.map((r) => r.t);
     const startMs = Math.min(...ts);
     const endMs = Math.max(...ts);
@@ -80,7 +57,7 @@ function buildSpark(rows: {
     return {
         W,
         H,
-        midY: yFor(50),
+        midY: yFor(centered ? 0 : 50),
         line: rows.map((r) => `${xFor(r.t)},${yFor(r.v)}`).join(" "),
         dots: rows.map((r) => ({ cx: xFor(r.t), cy: yFor(r.v) })),
         startLabel: formatAxisDate(new Date(startMs).toISOString()),
@@ -89,59 +66,26 @@ function buildSpark(rows: {
 }
 export default function MomentumCard() {
     const ctx = useProfile();
-    const { type } = ctx;
-    // Momentum = the Rating trajectory + the Vibe trajectory. "Rating" is the
-    // product's name (its card retired into Scouting, Characters Phase 1).
-    const compositeLabel = () => "Rating";
-    // The sentiment series IS the Vibe (the emotional end product) trajectory.
-    const sentimentLabel = () => "Vibe";
-    // Stats drives the rating lines; momentum drives the vibe line. Both warm via
-    // the tab preload, so they're cache-warm by the time the user lands here.
-    const stats = useProfileRead("stats");
     const trends = useProfileRead("momentum");
     // The generated verdict (direction/score/blurb). Null summary = no fresh row
     // (72h live gate) — the headline hides and the sparklines carry the card.
     const momentumSummary = useProfileRead("summary");
     const verdict = createMemo(() => momentumSummary()?.summary ?? null);
-    const rating = createMemo(() => stats()?.rating ?? null);
     const trendsIdentifier = () => verdict()?.card_score_source === "estimated"
         ? "Momentum estimate from current readings"
         : "Season trajectory, rating and vibe";
     // The card and meta-card ring share the same score reader.
     const cardScore = createDeckScoreReader(ctx, useProfileReads(), "momentum");
-    // Per-event Composite (0-100), chronological. Guard each point so a stray null
-    // can't break the polyline.
-    const ratingEvents = createMemo(() => {
-        const d = stats();
-        if (!d)
-            return [];
-        return [...d.events]
-            .filter((e) => e.rating_pct != null)
-            .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
-    });
+    const ratingEvents = createMemo(() => (trends()?.entity_event_scores ?? [])
+        .filter(e => Number.isFinite(e.z))
+        .map(e => ({ t: Date.parse(e.start_time), v: e.z })).sort((a,b) => a.t-b.t));
+    const measures = () => trends()?.measure_momentum ?? [];
     // Daily-averaged sentiment series (0-100), chronological.
     const sentimentSeries = createMemo(() => {
         const s = trends()?.entity_season_sentiment_series ?? [];
         return [...s].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     });
-    const showRating = createMemo(() => rating() != null && ratingEvents().length > 0);
-    const showSentiment = createMemo(() => sentimentSeries().length > 0);
-    const isEmpty = createMemo(() => !showRating() && !showSentiment() && !verdict());
-    // Two season scores (0-100), tier-colored, used ONLY as the sparklines'
-    // stroke colors now — the in-card numerals retired with the uniform card
-    // contract (the score slot and the rail carry the numbers).
-    // Players read the magnitude SCORE; teams the percentile RANK — matches the
-    // meta-header rating chip + the Scouting card (magnitude is players-only).
-    const generalScore = (): number | null => {
-        const r = type() === "team" ? rating()?.rating_rank : rating()?.rating_score;
-        return r != null ? Math.round(r) : null;
-    };
-    const generalScoreColor = (): string => {
-        const s = generalScore();
-        if (s == null)
-            return tierColor(50);
-        return type() === "team" ? tierColor(s) : tierColorScore(s);
-    };
+    const isEmpty = () => !ratingEvents().length && !sentimentSeries().length && !measures().length && !verdict();
     const sentimentScore = (): number | null => {
         const vs = sentimentSeries();
         return vs.length ? Math.round(vs[vs.length - 1].sentiment_avg) : null;
@@ -151,7 +95,7 @@ export default function MomentumCard() {
     // Tall enough to command the portrait card alongside the two scores —
     // more vertical room also gives the series' amplitude space to speak.
     const SPARK_H = 96;
-    const generalSpark = createMemo(() => buildSpark(ratingEvents().map((e) => ({ t: new Date(e.start_time).getTime(), v: e.rating_pct })), SPARK_W, SPARK_H));
+    const generalSpark = createMemo(() => buildSpark(ratingEvents(), SPARK_W, SPARK_H, true));
     const sentimentSpark = createMemo(() => buildSpark(sentimentSeries().map((v) => ({ t: new Date(v.date).getTime(), v: v.sentiment_avg })), SPARK_W, SPARK_H));
     // One sparkline block: caps label + tier-colored line/dots + date range.
     const sparkBlock = (label: string, color: string, s: Spark) => (<div class="trends-spark">
@@ -168,7 +112,7 @@ export default function MomentumCard() {
         <span>{s.endLabel}</span>
       </div>
     </div>);
-    return (<Show when={stats() ?? trends() ?? momentumSummary()} fallback={<EmptyCard />}>
+    return (<Show when={trends() ?? momentumSummary()} fallback={<EmptyCard />}>
       {(_d) => (<Show when={!isEmpty()} fallback={<EmptyCard />}>
           <Card id="momentum" as="article" aria-label="Trends" score={cardScore}>
             <p class="card-identifier">{trendsIdentifier()}</p>
@@ -185,12 +129,15 @@ export default function MomentumCard() {
             <Show> only re-runs its child on falsy→truthy flips, so season/entity
             changes left the SVG frozen on the first-rendered series. */}
               <Show when={generalSpark()} keyed>
-                {(g) => sparkBlock(compositeLabel(), generalScoreColor(), g)}
+                {(g) => sparkBlock("Game rating (z)", "currentColor", g)}
               </Show>
               <Show when={sentimentSpark()} keyed>
-                {(v) => sparkBlock(sentimentLabel(), tierColor(sentimentScore() ?? 50), v)}
+                {(v) => sparkBlock("Vibe", tierColor(sentimentScore() ?? 50), v)}
               </Show>
             </div>
+            <Show when={measures().length}><details><summary>Measurement changes since {measures()[0].prior_season}</summary>
+              <ul><For each={measures()}>{m => <li>{m.label} ({m.measure}): {m.prior_z} → {m.z} z</li>}</For></ul>
+            </details></Show>
             <Show when={verdict()?.body} fallback={<p class="card-text-pending">Momentum reading pending.</p>}>
               {(b) => <GemmaSummary text={b()} class="trends-verdict-blurb"/>}
             </Show>

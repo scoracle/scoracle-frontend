@@ -5,7 +5,8 @@ export async function readProduct(request: Request, path: string, bindings: { SC
   const signal = AbortSignal.any([request.signal, deadline]);
   const headers = new Headers();
   if (bindings.SCORACLE_INTERNAL_KEY) headers.set('X-Scoracle-Internal-Key', bindings.SCORACLE_INTERNAL_KEY);
-  const origin = import.meta.env.DEV && import.meta.env.SCORACLE_DEV_API_ORIGIN || 'https://api.scoracle.com';
+  const breakdownOrigin = /(?:^|\/)breakdown(?:\?|$)/.test(path) && import.meta.env?.SCORACLE_DEV_BREAKDOWN_ORIGIN;
+  const origin = import.meta.env?.DEV && (breakdownOrigin || import.meta.env.SCORACLE_DEV_API_ORIGIN) || 'https://api.scoracle.com';
   const url = `${origin}/api/v1/${path}`;
   const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
   try {
@@ -36,13 +37,14 @@ export function vibePath(url: URL): string | null {
   return `${sport}/${type}/${id}/vibe`;
 }
 
-const profileEndpoints: Record<string, string> = { stats: 'stats', report: 'rating', news: 'news', transfers: 'transfers', vibe: 'vibe', momentum: 'momentum', summary: 'momentum/summary', sigil: 'sigil', identity: 'meta' };
+const profileEndpoints: Record<string, string> = { scouting: 'scouting', breakdown: 'breakdown', report: 'rating', news: 'news', transfers: 'transfers', vibe: 'vibe', momentum: 'momentum', summary: 'momentum/summary', sigil: 'sigil', identity: 'meta' };
 export function profileProductPath(url: URL, product: string): string | null {
   if (!Object.hasOwn(profileEndpoints, product)) return null;
   const params = new URLSearchParams(url.search);
+  if (product === 'report' && params.getAll('view').length === 1 && params.get('view') === 'profile') params.delete('view');
   const season = params.get('season');
   if (params.has('season')) {
-    if (!['stats', 'report', 'momentum', 'summary'].includes(product) || params.getAll('season').length !== 1 || !/^[1-9]\d*$/.test(season ?? '') || !Number.isSafeInteger(Number(season))) return null;
+    if (!['scouting', 'breakdown', 'report', 'momentum', 'summary'].includes(product) || params.getAll('season').length !== 1 || !/^[1-9]\d*$/.test(season ?? '') || !Number.isSafeInteger(Number(season))) return null;
     params.delete('season');
   }
   const base = vibePath(new URL(`https://scoracle.com/?${params}`));

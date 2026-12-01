@@ -5,15 +5,15 @@ import ProductPane from "./ProductPane";
 import type { JSX } from "solid-js";
 import { createMemo } from "solid-js";
 import { Show, For, createEffect, createSignal, onCleanup, on, untrack, } from "solid-js";
-import { useProfile, type ProfileTab, type RatingScope, type RateMode, type ScoreModel, } from "../lib/profile-context";
+import { useProfile, type ProfileTab } from "../lib/profile-context";
+import { profilePath } from "../lib/utils/profile-url";
 import { CARD_REGISTRY, type CardDef } from "./card-registry";
-import { pillarLabel, transferNoun, characterName, fantasySupported } from "../lib/cards/card-meta";
+import { pillarLabel, transferNoun, characterName } from "../lib/cards/card-meta";
 import { hasDeckContent } from "../lib/cards/deck-presence";
 import { deckProducts } from "./ProductPane";
 import LoadingCard from "./LoadingCard";
 import NavWell from "./NavWell";
-import Select from "./Select";
-import CompareControl from "./CompareControl";
+import "./Select.css";
 import "./ReadingTable.css";
 import { createArrival } from "../lib/arrival";
 export default function ReadingTable(props: { loading?: JSX.Element; preview?: boolean } = {}) {
@@ -54,72 +54,6 @@ export default function ReadingTable(props: { loading?: JSX.Element; preview?: b
        signature and an explicit `keyed` prop. Stable objects mean NavWell's
        effect can depend on the array and <For> can use default keying. */
     const navItems = createMemo(() => visibleTabs().map((t) => ({ id: t.id, label: tabLabel(t) })));
-    const activeControls = createMemo(() => visibleTabs().find((t) => t.id === activeTab())?.controls ?? []);
-    const Conditions = () => {
-    const stats = createMemo(data.stats);
-    const seasons = () => stats()?.available_seasons ?? [];
-    const seasonOptions = () => seasons().map((s) => ({ value: String(s), label: String(s) }));
-    const SCOPE_LABEL: Record<string, string> = {
-        position: "By Position", conference: "By Conference",
-        division: "By Division", league: "By League",
-    };
-    const scopeOptions = () => {
-        const sr = stats()?.rating?.rating_scoped_ranks ?? {};
-        const keys = Object.keys(sr).filter((k) => !(k === "league" && "conference" in sr));
-        return [{ value: "all", label: "All" }, ...keys.map((k) => ({ value: k, label: SCOPE_LABEL[k] ?? k }))];
-    };
-    const RATE_OPTIONS: Record<string, {
-        value: string;
-        label: string;
-    }[]> = {
-        nba: [
-            { value: "per_season", label: "Per Season" },
-            { value: "default", label: "Per Game" },
-            { value: "per_36", label: "Per 36" },
-        ],
-        football: [
-            { value: "default", label: "Per Season" },
-            { value: "per_game", label: "Per Game" },
-            { value: "per_90", label: "Per 90" },
-        ],
-        nfl: [
-            { value: "default", label: "Per Season" },
-            { value: "per_game", label: "Per Game" },
-        ],
-    };
-    const rateOptions = () => RATE_OPTIONS[ctx.sport()] ?? [];
-    const MODEL_OPTIONS = [
-        { value: "regular", label: "Regular" },
-        { value: "fantasy", label: "Fantasy" },
-    ];
-    const showModel = () => activeControls().includes("model") && ctx.type() === "player" &&
-        fantasySupported(ctx.sport()) && stats()?.rating?.fantasy != null;
-    const showRate = () => activeControls().includes("rate") && ctx.type() === "player" &&
-        stats()?.rating?.rating_modes != null && rateOptions().length > 1;
-    const showScope = () => activeControls().includes("scope") && scopeOptions().length > 1;
-    const showSeason = () => activeControls().includes("season") && seasons().length > 0;
-    const showCompare = () => activeControls().includes("compare");
-    const anyControl = () => showModel() || showRate() || showScope() || showSeason() || showCompare();
-    return (<Show when={anyControl()}>
-      <>
-        <Show when={showModel()}>
-          <Select options={MODEL_OPTIONS} value={ctx.scoreModel()} onChange={(m) => ctx.setScoreModel(m as ScoreModel)} ariaLabel="Model"/>
-        </Show>
-        <Show when={showRate()}>
-          <Select options={rateOptions()} value={ctx.rateMode()} onChange={(r) => ctx.setRateMode(r as RateMode)} ariaLabel="Rate"/>
-        </Show>
-        <Show when={showScope()}>
-          <Select options={scopeOptions()} value={ctx.scope()} onChange={(s) => ctx.setScope(s as RatingScope)} ariaLabel="Scope"/>
-        </Show>
-        <Show when={showSeason()}>
-          <Select options={seasonOptions()} value={String(ctx.season() ?? seasons()[0] ?? "")} onChange={(v) => ctx.setSeason(Number(v))} ariaLabel="Season"/>
-        </Show>
-        <Show when={showCompare()}>
-          <CompareControl />
-        </Show>
-      </>
-    </Show>);
-    };
     const faceRefs = new Map<ProfileTab, HTMLElement>();
     let pendingFocus: ProfileTab | null = null;
     const bringUp = (id: ProfileTab) => {
@@ -313,7 +247,9 @@ export default function ReadingTable(props: { loading?: JSX.Element; preview?: b
             {props.loading ?? <LoadingCard label="Reading"/>}
           </div></div></div>
         </>}>
-          <NavWell items={navItems()} active={activeTab()} onSelect={ctx.setActiveTab} ariaLabel="Profile section" conditionsAriaLabel="Profile view controls" conditions={<Conditions />}/>
+          <NavWell items={navItems()} active={activeTab()} onSelect={ctx.setActiveTab} ariaLabel="Profile section" conditions={<Show when={activeTab() === "scouting"}>
+            <a class="select-trigger" href={profilePath(ctx.sport(), ctx.type(), ctx.id(), { section: 'breakdown' })}>Explore in Breakdown →</a>
+          </Show>}/>
           <div class="reading-table-deck">
             <div class="deck-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               <div class="reading-table-panes">

@@ -10,16 +10,10 @@ export type DeckScoreReader = () => number | null | undefined;
  * one deck's outage cannot drop the other readings. The meta card omits
  * unavailable scores and redistributes the remaining values.
  */
-export function createDeckScoreReader(ctx: ProfileContextValue, data: ProfileReads, deck: ProfileTab): DeckScoreReader {
+export function createDeckScoreReader(_ctx: ProfileContextValue, data: ProfileReads, deck: ProfileTab): DeckScoreReader {
     switch (deck) {
         case "scouting": {
-            const stats = createMemo(data.stats);
-            return () => {
-                const rating = stats()?.rating;
-                if (!rating)
-                    return null;
-                return ctx.type() === "team" ? rating.rating_rank : rating.rating_score;
-            };
+            return () => data.report()?.commentary?.card_score ?? null;
         }
         case "narratives": {
             const news = createMemo(data.news);

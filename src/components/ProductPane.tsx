@@ -1,16 +1,15 @@
 import { Show, ErrorBoundary, type JSX } from 'solid-js';
 import { useProfileProducts, type ProductKey } from '../lib/profile-products';
-import { useProfile, type ProfileTab } from '../lib/profile-context';
+import type { ProfileTab } from '../lib/profile-context';
 import { CardVessel } from './Card';
 import LoadingCard from './LoadingCard';
 export const deckProducts: Record<ProfileTab, ProductKey[]> = {
   scouting: ['stats', 'report'], narratives: ['news'], transfers: ['transfers'],
-  vibe: ['vibe'], momentum: ['stats', 'momentum', 'summary'], sigil: ['sigil'],
+  vibe: ['vibe'], momentum: ['momentum', 'summary'], sigil: ['sigil'],
 };
 export default function ProductPane(props: { deck: ProfileTab; label: string; children: JSX.Element }) {
   const products = useProfileProducts();
-  const ctx = useProfile();
-  const keys = () => props.deck === 'scouting' && ctx.vs() ? [...deckProducts.scouting, 'comparisonStats', 'comparisonMeta'] as ProductKey[] : deckProducts[props.deck];
+  const keys = () => deckProducts[props.deck];
   const pending = () => keys().some(key => products.resources[key].state().status === 'pending');
   const failed = () => keys().filter(key => products.resources[key].state().status === 'error');
   const failure = (retry: () => void) => <CardVessel as="article"><div class="card-band-body" role="alert"><p>{props.label} is unavailable.</p><button class="card-error-retry" onClick={retry}>Retry {props.label}</button></div></CardVessel>;

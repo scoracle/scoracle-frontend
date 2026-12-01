@@ -20,12 +20,7 @@ export interface MomentumSentimentSeriesDay {
 }
 export interface MomentumEventScore {
     fixture_id: number;
-    composite_score: number | null;
-    minutes_played: number | null;
-    /** UTC ISO-8601 timestamp of the event's kickoff/tipoff. Used by
-     *  MomentumCard's Score sparkline to position dots on a true time
-     *  axis (rather than evenly spaced) so clusters of games / quiet
-     *  stretches read honestly. */
+    z: number;
     start_time: string;
 }
 export interface MomentumResponse {
@@ -38,37 +33,8 @@ export interface MomentumResponse {
         fixture_ids: number[];
         spans_prior_season: boolean;
     };
-    entity_recent_avgs: Record<string, number>;
-    entity_season_avgs: Record<string, number>;
-    peer_season_avgs: Record<string, number>;
-    peer_cohort_size: number;
-    /** Per-event composite scores for every played event in the
-     *  current season, ordered newest-first (renamed from
-     *  `entity_recent_scores` on 2026-05-24 when the backend lifted
-     *  the LIMIT 3 cap). Each row's `composite_score` is in [0, 100]
-     *  or null when the event has no scored data (DNP-CD / empty
-     *  stats blob). `minutes_played` lets future UI disclaim short-
-     *  sample readings (no badge in the current sparkline density,
-     *  but kept for hover-tooltips). `start_time` powers true time-
-     *  axis positioning on the sparkline. */
     entity_event_scores: MomentumEventScore[];
-    /** Season-rolled composite for the requesting entity. Null when
-     *  the entity has no scored events in scope — the frontend renders
-     *  the Score section as a not-enough-data empty state in that case
-     *  instead of trying to derive a value from recents. */
-    entity_season_score_avg: number | null;
-    /** Peer cohort's season composite average — anchor for the
-     *  reference line on the recent-scores sparkline. By construction
-     *  near the mid-band (it's a mean of per-stat percentile values),
-     *  so it doubles as the visual mid-line. */
-    peer_season_score_avg: number;
-    /** All-time historical percentile for this entity's season composite
-     *  (0-100, higher = better) — the trends-payload mirror of the
-     *  profile meta's `season_composite_rank_alltime`. Same era-fair
-     *  "best seasons ever recorded" number, refreshed nightly. Typed for
-     *  parity / future in-Card use; nothing in MomentumCard consumes this
-     *  yet. Null when the entity has no eligible season stats. */
-    entity_alltime_score_rank: number | null;
+    measure_momentum: { label: string; measure: string; sign: number; prior_season: number; prior_z: number; z: number; delta_z: number }[];
     vibes: {
         window_days: number;
         snapshots: MomentumVibeSnapshot[];

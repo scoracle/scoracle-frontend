@@ -1,0 +1,21 @@
+.entity-measures { padding: 1rem 0; overflow-wrap: anywhere; }
+.entity-measures h2 { margin: 1.25rem 0 .25rem; }
+.entity-measures p { margin: .5rem 0; }
+.measure-controls { position: relative; z-index: 2; display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.measure-controls label { display: grid; gap: .2rem; font-size: .85rem; }
+.measure-controls select, .measure-controls .select-trigger { background: var(--surface-staging); color: var(--text); border: 1px solid var(--border); min-height: 44px; padding: .4rem .65rem; font: inherit; font-size: 1rem; }
+.measure-controls a { color: inherit; padding: .6rem 0; }
+.measure-controls .compare-control-panel { bottom: auto; top: 100%; }
+@media (max-width: 850px) {
+  .measure-controls .compare-control { width: 100%; flex-direction: column; align-items: start; }
+  .measure-controls .compare-control-panel { position: static; width: 100%; max-width: none; transform: none; }
+}
+.measure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.2rem; align-items: start; }
+.measure-grid figure { margin: 0; background: color-mix(in srgb, var(--text) 4%, var(--board-stock)); padding: .6rem; }
+.measure-chart { height: clamp(15rem, 52vw, 22rem); --chart-label: var(--text); --chart-sublabel: var(--text-secondary); --chart-ring: var(--board-stock); }
+.measure-grid figcaption { font-size: .9rem; }
+.measure-grid table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.measure-grid caption { text-align: start; font-weight: var(--weight-medium); }
+.measure-grid th, .measure-grid td { border-bottom: 1px solid var(--hairline-medium); text-align: end; padding: .5rem .3rem; }
+.measure-grid th:first-child { text-align: start; }
+.measure-grid tbody th { font-weight: var(--weight-regular); }

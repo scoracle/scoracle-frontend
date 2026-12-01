@@ -142,8 +142,8 @@ test('autofill allowlist validates query, sport, type, exclude_id and limit', as
 
 test('profile endpoint keys preserve season policy and reject arbitrary targets', async () => {
   const { profileProductPath } = await import('../../src/lib/product.server.ts');
-  const url = (extra = '') => new URL(`https://scoracle.com/api/stats?sport=nba&type=player&id=177${extra}`);
-  for (const [key, endpoint] of Object.entries({ stats: 'stats', report: 'rating', momentum: 'momentum', summary: 'momentum/summary' })) {
+  const url = (extra = '') => new URL(`https://scoracle.com/api/scouting?sport=nba&type=player&id=177${extra}`);
+  for (const [key, endpoint] of Object.entries({ scouting: 'scouting', breakdown: 'breakdown', report: 'rating', momentum: 'momentum', summary: 'momentum/summary' })) {
     assert.equal(profileProductPath(url('&season=2025'), key), `nba/player/177/${endpoint}?season=2025`);
     for (const extra of ['&season=0', '&season=2.5', '&season=2025&season=2024', '&season=9007199254740992', '&url=https://evil.test']) assert.equal(profileProductPath(url(extra), key), null);
   }
@@ -171,10 +171,10 @@ test('profile owners start independently and refetch only changed keys; cleared 
     assert.equal(calls.length, 8, 'unrelated URL changes do not refetch');
     setSeason(2025);
     assert.equal(calls.length, 12);
-    assert.deepEqual(calls.slice(8).map(call => new URL(call.url, 'https://test').pathname), ['/api/stats', '/api/report', '/api/momentum', '/api/summary']);
+    assert.deepEqual(calls.slice(8).map(call => new URL(call.url, 'https://test').pathname), ['/api/scouting', '/api/report', '/api/momentum', '/api/summary']);
     setVs('237');
     assert.equal(calls.length, 14);
-    assert.match(calls.slice(12).find(call => call.url.startsWith('/api/stats'))!.url, /id=237&season=2025/);
+    assert.match(calls.slice(12).find(call => call.url.startsWith('/api/breakdown'))!.url, /id=237&season=2025/);
     assert.doesNotMatch(calls.slice(12).find(call => call.url.startsWith('/api/identity'))!.url, /season/);
     setVs('124');
     assert.equal(calls[12].signal.aborted, true);
@@ -195,7 +195,7 @@ test('browser deadline releases a stalled product and ignores a late result', as
   globalThis.fetch = (_url, options) => { signal = options!.signal!; return new Promise(done => { resolve = done; }); };
   const { product, dispose } = createRoot(dispose => ({ product: createProduct(), dispose }));
   try {
-    const pending = product.load('/api/stats');
+    const pending = product.load('/api/scouting');
     context.mock.timers.tick(15000);
     assert.equal(signal.aborted, true);
     assert.equal(product.state().status, 'error');

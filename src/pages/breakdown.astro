@@ -2,25 +2,33 @@
 import { env } from 'cloudflare:workers';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Board from '../components/breakdown/Board.astro';
-import Card, { type Props as Reading } from '../components/breakdown/Card.astro';
-import { readProduct } from '../lib/product.server';
+import SearchBar from '../components/SearchBar';
+import { autofillPath, readProduct } from '../lib/product.server';
+import { parseEntities } from '../lib/data/parse-entities';
+import { profilePath } from '../lib/utils/profile-url';
 
-const filters = new URLSearchParams(Astro.url.search);
-for (const key of ['team', 'season', 'league']) {
-  if (filters.getAll(key).length === 1 && !filters.get(key)?.trim()) filters.delete(key);
-}
-const reply = await readProduct(Astro.request, `breakdown?${filters}`, env);
-const data = reply.ok ? await reply.json() : null;
-const cards: Reading[] = Array.isArray(data) ? data : [];
-const status = Array.isArray(data) ? 200 : reply.status === 400 ? 400 : 502;
-Astro.response.status = status;
+// Native form fallback for browsers without autocomplete.
+const q = Astro.url.searchParams.get('q')?.trim() ?? '';
+const path = q && autofillPath(new URL(`/?${new URLSearchParams({ q })}`, Astro.url));
+const reply = path ? await readProduct(Astro.request, path, env) : null;
+const data = reply?.ok ? await reply.json() : null;
+const results = parseEntities(data && typeof data === 'object' && 'results' in data && Array.isArray(data.results) ? data.results : []);
 ---
-<SiteLayout title="Breakdown · Scoracle" description="Explore published team scouting readings by team, season and league.">
-  <Board filters={filters}>
-    {status === 400 ? <p>Use an exact team or league name and a four-digit season.</p>
-      : status !== 200 ? <p>Published readings are unavailable. Please try again.</p>
-      : cards.length === 0 ? <p>No published readings match these filters.</p>
-      : <><p class="result-note">Showing up to 12 of the latest matching readings.</p>{cards.map(card => <Card {...card} />)}</>}
+<SiteLayout title="Breakdown · Scoracle" description="Explore player and team statistics by season and peer group.">
+  <Board>
+    <div class="lookup">
+      <SearchBar section="breakdown" placeholder="Search players and teams" client:load />
+      {q && (results.length ? <ul aria-label="Matching players and teams">{results.map(entity =>
+        <li><a href={profilePath(entity.sport!, entity.type, entity.id, { section: 'breakdown', name: entity.name })}>
+          {entity.name} · {entity.sport?.toUpperCase()} {entity.type}
+        </a></li>)}</ul>
+        : <p>{!path ? 'Enter 2–80 characters.' : !data ? 'Search unavailable. Try again.' : 'No matching players or teams.'}</p>)}
+    </div>
   </Board>
 </SiteLayout>
-<style>.result-note { grid-column: 1 / -1; }</style>
+<style>
+  .lookup { padding: 1rem 0; }
+  .lookup :global(.search-bar-form) { background: var(--surface-staging); border: 1px solid var(--border); }
+  .lookup :global(.search-bar-form:focus-within) { outline: 2px solid var(--text); }
+  .lookup a { color: inherit; }
+</style>
