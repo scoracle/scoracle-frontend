@@ -67,6 +67,7 @@ function profileContext(activeTab: ProfileTab): ProfileContextValue {
     setScoreModel: vi.fn(),
     vs: () => null,
     setVs: vi.fn(),
+    resetConditions: vi.fn(),
   };
 }
 

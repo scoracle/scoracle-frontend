@@ -14,10 +14,6 @@
 /* Reserve the dealt rail without promising cards before products settle. */
 .reading-table-pending-nav { visibility: hidden; }
 
-/* Narrow viewports keep DOM order (tray between the meta card and the
-   content card); on wide viewports profile.css grid-places the tray below
-   both cards. */
-
 /* Profile navigation is the NavWell — staging, not card chrome. */
 
 /* The conditions line below the tabs is the NavWell's second row

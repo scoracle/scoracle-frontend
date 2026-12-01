@@ -1,7 +1,22 @@
-/* Comparison shares the standard pizza's static wedges and typography. */
-.butterfly-divider {
-  stroke: var(--chart-ring, #e5e5e5);
-  stroke-width: 1;
-  stroke-opacity: 0.55;
-  pointer-events: none;
-}
+.z-chart { margin: 0; font-variant-numeric: tabular-nums; }
+.chart-identities { display: flex; justify-content: center; margin-bottom: 1rem; }
+.chart-identity { min-width: 0; text-align: center; }
+.butterfly-chart .chart-identity { width: 50%; padding-inline: .25rem; }
+.chart-identity h2 { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: clamp(1rem, 2vw, 1.4rem); }
+.chart-identity img { width: 1.8rem; height: 1.8rem; object-fit: contain; flex: none; }
+.chart-monogram { display: grid; place-items: center; min-width: 1.8rem; height: 1.8rem; border: 1px solid var(--hairline-medium); border-radius: 50%; font: .68rem var(--font-ui); }
+.chart-identity small, .z-chart figcaption { color: var(--text-secondary); font-size: .82rem; }
+.z-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; padding-block: .3rem; }
+.butterfly-chart .z-row { grid-template-columns: minmax(0, 1fr) minmax(4rem, 22%) minmax(0, 1fr); }
+.z-label { padding-inline: .3rem; font-size: .88rem; }
+.butterfly-chart .z-label, .z-chart figcaption { text-align: center; }
+.butterfly-wing { display: flex; flex-direction: row-reverse; align-items: center; gap: .25rem; }
+.butterfly-chart .butterfly-wing:first-child { flex-direction: row; }
+.wing-track { display: flex; flex: 1; min-width: 0; height: .65rem; border-inline-start: 1px solid var(--hairline-medium); }
+.butterfly-chart .butterfly-wing:first-child .wing-track { flex-direction: row-reverse; border-inline-start: 0; border-inline-end: 1px solid var(--hairline-medium); }
+.wing-bar { display: block; background: currentColor; opacity: .7; }
+.wing-bar.negative { background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 3px); }
+.wing-bar.average { min-width: 2px; }
+.wing-value { min-width: 3.1em; text-align: end; font-size: .82rem; }
+.butterfly-chart .butterfly-wing:first-child .wing-value { text-align: start; }
+.z-chart figcaption { margin-top: .75rem; }

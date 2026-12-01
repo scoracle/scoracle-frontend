@@ -32,5 +32,6 @@ export function createProfileContext(identity: ProfilePathParts, initialSearch: 
     setScoreModel: value => url.replace('model', value === 'regular' ? null : value),
     vs: () => { const value = condition('vs'); return value && value !== identity.id && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null; },
     setVs: value => url.replace('vs', value || null),
+    resetConditions: () => url.replaceAll({ season: null, rate: null, model: null, scope: null, vs: null }),
   };
 }

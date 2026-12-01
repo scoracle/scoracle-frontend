@@ -20,10 +20,6 @@ export interface PizzaChartOptions {
     /** Minimum tip gap. Low slices receive additional outward label space. */
     labelOffset?: number;
 }
-/** Keep short names on the diagram; the measurement table keys longer names. */
-export function chartLabels<T extends { label: string }>(stats: T[]): T[] {
-    return stats.map((stat, i) => stats.length > 1 && stat.label.length > 16 ? { ...stat, label: `M${i + 1}` } : stat);
-}
 export const PAD_ANGLE = 0.02;
 // Type sizes are CSS PIXELS now (see the header): what these say is what the
 // reader gets, on a peeked card and a lifted one alike. Mirrored in

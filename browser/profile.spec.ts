@@ -17,7 +17,7 @@ test('identity shell hydrates eight eager products once; tabs never refetch', as
 });
 
 test('Scouting keeps its basic reading; Breakdown owns rate, season, model, cohort and comparison', async ({ page }) => {
-  const breakdown = ['Scoring', 'Passing'].map((label, i) => ({ label, pct: i * 90, in_comp: true, facet: 'all', value: i * 30, scoped_pct: { position: i * 80 } }));
+  const breakdown = ['Scoring', 'Passing'].map((label, i) => ({ label, z: i * -1.25, pct: i * 90, in_comp: true, facet: 'all', value: i * 30, scoped_pct: { position: i * 80 } }));
   await page.route('**/api/scouting?*', route => route.fulfill({ json: {
     events: [], rating: { season: 2025, rating_breakdown: breakdown.map(({ scoped_pct, ...point }) => point) },
   } }));
@@ -26,9 +26,12 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
     rating: {
       season: Number(new URL(route.request().url()).searchParams.get('season') ?? 2025),
       rating: 5, rating_rank: 90, rating_score: 68, rating_breakdown: breakdown,
-      datapoints: [{ key: 'touches', label: 'Touches', value: 0, pct: 15 }],
-      rating_modes: { per_36: { rating: 5, rating_rank: 90, rating_score: 68, breakdown } },
-      fantasy: { default: { points: 15 }, per_36: { points: 20 } },
+      datapoints: [
+        { key: 'touches', label: 'Touches', value: 0, pct: 15 },
+        ...Array.from({ length: 12 }, (_, i) => ({ key: `measure${i}`, label: `Measure ${i}`, value: i, pct: i })),
+      ],
+      rating_modes: { per_36: { rating: 5, rating_rank: 90, rating_score: 68, scoped_scores: { position: 55 }, breakdown } },
+      fantasy: { default: { points: 15 }, per_36: { points: 20, scoped_ranks: { position: 81 } } },
       template: { per_36: breakdown.map(s => ({ ...s, key: s.label })) },
       rating_scoped_ranks: { position: 80 }, position: 'F', team: null,
     },
@@ -38,7 +41,7 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
     expect([q.get('sport'), q.get('type'), q.get('exclude_id')]).toEqual(['nba', 'player', '177']);
     return route.fulfill({ json: { results: [{ id: 66, sport: 'nba', type: 'player', name: 'Test Centre' }] } });
   });
-  await page.route('**/api/identity?*', route => route.fulfill({ json: { name: 'Test Centre' } }));
+  await page.route('**/api/identity?*', route => route.fulfill({ json: { name: 'Test Centre', subtitle: 'Test Team', details: [{ label: 'Age', value: '28' }] } }));
   await page.goto(aaron, { waitUntil: 'domcontentloaded' });
   const face = page.locator('.reading-table-pane.active .pane-face');
   await expect(face.locator('.pizza-chart-svg')).toBeVisible();
@@ -47,13 +50,28 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('link', { name: /Explore in Breakdown/ }).click();
-  await expect(page.getByRole('row', { name: /Touches/ })).toContainText('15');
-  await page.getByRole('combobox', { name: 'Rate', exact: true }).selectOption('per_36');
+  await expect(page.getByRole('row', { name: /Touches/ })).toHaveCount(0);
+  const dataRows = page.locator('.entity-measures tbody tr');
+  await expect(dataRows).toHaveCount(2);
+  const chart = page.locator('.z-chart');
+  await expect(chart).toBeVisible();
+  const chartBox = (await chart.boundingBox())!;
+  expect(chartBox.y + chartBox.height).toBeLessThanOrEqual((await page.getByRole('table').boundingBox())!.y);
+  await expect(page.getByRole('combobox', { name: 'Chart measures' })).toHaveCount(0);
+  const rail = page.getByRole('region', { name: 'Statistics scopes' });
+  const choose = async (name: string, value: string) => {
+    await rail.getByRole('button', { name: new RegExp(`^${name}:`) }).click();
+    await rail.getByRole('option', { name: value, exact: true }).click();
+  };
+  await expect(page.locator('.board .nav-well')).toHaveCount(0);
+  const railBox = (await rail.boundingBox())!;
+  expect(railBox.y + railBox.height).toBeLessThanOrEqual((await page.locator('.board').boundingBox())!.y);
+  await choose('Rate', 'Per 36');
   await expect(page).toHaveURL(/rate=per_36/);
-  await page.getByRole('combobox', { name: 'Season', exact: true }).selectOption('2024');
-  await page.getByRole('combobox', { name: 'Peer group' }).selectOption('position');
-  await page.getByRole('combobox', { name: 'Model', exact: true }).selectOption('fantasy');
-  await expect(page.locator('.entity-measures')).toContainText('Fantasy points: 20');
+  await choose('Season', '2024');
+  await choose('Peer group', 'Position');
+  await choose('Model', 'Fantasy');
+  await expect(page.locator('.entity-measures')).toContainText('Fantasy percentile: 81');
   await page.getByRole('button', { name: /^Compare:/ }).click();
   await page.getByPlaceholder('Compare with another player…').fill('Centre');
   const compare = page.getByRole('button', { name: /^Compare:/ });
@@ -63,20 +81,30 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
   await page.getByPlaceholder('Compare with another player…').press('Enter');
   await expect(compare).toBeFocused();
   await expect(page).toHaveURL(/vs=\d+/);
-  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Scoring/ })).toContainText('0 / 0');
-  await expect(page.getByRole('row', { name: /Passing/ })).toContainText('30 / 80');
+  const comparison = page.locator('.butterfly-chart');
+  await expect(comparison).toBeVisible();
+  await expect(comparison.getByRole('heading').first()).toHaveAccessibleName('Aaron Gordon');
+  await expect(comparison.getByRole('heading').last()).toHaveAccessibleName('Test Centre');
+  await expect(comparison.locator('.chart-identity').last()).toContainText('Test Team · F · Age 28');
+  await expect(page.getByRole('row', { name: /Scoring/ }).getByRole('cell')).toHaveText(['0', '0']);
+  await expect(page.getByRole('row', { name: /Passing/ }).getByRole('cell')).toHaveText(['-1.25', '-1.25']);
   await page.goBack();
-  await expect(page.locator('.butterfly-chart-svg')).toHaveCount(0);
+  await expect(comparison).toHaveCount(0);
   await page.goForward();
-  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
+  await expect(comparison).toBeVisible();
   await page.reload();
-  await expect(page.locator('.butterfly-chart-svg')).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Season', exact: true })).toHaveValue('2024');
+  await expect(comparison).toBeVisible();
+  await expect(rail.getByRole('button', { name: 'Season: 2024' })).toBeVisible();
   await compare.click();
   await page.getByRole('button', { name: 'Clear comparison' }).click();
   await expect(page).not.toHaveURL(/vs=/);
-  await expect(page.locator('.entity-measures .pizza-chart-svg')).toBeVisible();
+  await expect(chart).toBeVisible();
+  await page.goBack();
+  await expect(comparison).toBeVisible();
+  await rail.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page).not.toHaveURL(/\?/);
+  await page.goBack();
+  await expect(comparison).toBeVisible();
 });
 
 for (const [product, tab] of [['report', 'Scouting'], ['vibe', 'Vibe'], ['scouting', 'Scouting']]) {
@@ -137,6 +165,10 @@ for (const width of [1440, 390]) {
     release();
     await expect(page.getByRole('tab', { name: 'Scouting', exact: true })).toBeVisible();
     await expect(page.locator('.reading-table[data-turn]')).toHaveCount(0);
+    const rail = (await page.locator('.profile-deck .nav-well').boundingBox())!;
+    for (const card of ['.meta-widget', '.reading-table-deck']) {
+      expect(rail.y + rail.height).toBeLessThanOrEqual((await page.locator(card).boundingBox())!.y);
+    }
     const after = await geometry();
     for (const part of ['card', 'footer'] as const) {
       for (const dimension of ['x', 'y', 'width', 'height'] as const) {

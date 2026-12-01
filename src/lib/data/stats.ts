@@ -1,7 +1,8 @@
 export interface RatingDatapoint {
     label: string;
+    measure?: string;
     /** Raw per-datapoint z (the engine's currency). */
-    z: number;
+    z: number | null;
     /** 0-100 percentile of sign*z within the (sport, season, label) population —
      *  what the UI plots. Negative datapoints (turnovers, giveaways) read
      *  correctly: low raw value → high pct. */

@@ -110,7 +110,7 @@ body {
   backdrop-filter: blur(var(--screen-blur));
 }
 
-:root:not(.dark) :is(.app-tray, .nav-well, .search-bar-form,
+:root:not(.dark) :is(.app-tray, .search-bar-form,
   .search-popover, .search-suggestions-dropdown, .select-dropdown,
   .app-tray-settings-menu) {
   background-image: linear-gradient(135deg,

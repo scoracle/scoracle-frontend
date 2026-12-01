@@ -1,11 +1,5 @@
----
-import Board from '../Board';
-interface Props { scope?: string }
----
 <div class="explorer">
-  <Board title="Breakdown" titleAsHeading scope={Astro.props.scope} ariaLabel="Statistics">
-    <slot />
-  </Board>
+  <slot />
 </div>
 <style>
   .explorer { position: relative; padding: clamp(1rem, 3vw, 3rem) 1rem; overflow-wrap: anywhere; }

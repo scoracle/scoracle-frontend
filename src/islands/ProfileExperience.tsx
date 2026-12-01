@@ -23,10 +23,11 @@ export default function ProfileExperience(props: ProfilePathParts & { identity: 
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
   });
   return <ProfileContext.Provider value={ctx}><ProfileProductsContext.Provider value={products}>
-    <Show when={preview || arrival() === 'waiting' || arrival() === 'closing' || products.resources.stats.state().status === 'pending'}>
-      <LoadingCard label="Identity" class={`meta-widget profile-meta-back${arrival() === 'closing' ? ' card-turn-out' : ''}`} />
-    </Show>
-    <EntityMeta identity={props.identity} sport={props.sport} type={props.type} details={props.details} revealing={arrival() === 'opening'} />
-    <ReadingTable preview={preview} loading={props.loading} />
+    <ReadingTable preview={preview} loading={props.loading}>
+      <Show when={preview || arrival() === 'waiting' || arrival() === 'closing' || products.resources.stats.state().status === 'pending'}>
+        <LoadingCard label="Identity" class={`meta-widget profile-meta-back${arrival() === 'closing' ? ' card-turn-out' : ''}`} />
+      </Show>
+      <EntityMeta identity={props.identity} sport={props.sport} type={props.type} details={props.details} revealing={arrival() === 'opening'} />
+    </ReadingTable>
   </ProfileProductsContext.Provider></ProfileContext.Provider>;
 }

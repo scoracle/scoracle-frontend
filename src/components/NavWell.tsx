@@ -5,13 +5,26 @@ export interface NavWellItem<T extends string> {
     id: T;
     label: string;
 }
-interface NavWellProps<T extends string> {
+interface NavWellFrameProps {
+    conditions?: JSX.Element;
+    conditionsAriaLabel?: string;
+    children?: JSX.Element;
+}
+export function NavWellFrame(props: NavWellFrameProps) {
+    return <div class="nav-well">
+      {props.children}
+      <Show when={props.conditionsAriaLabel || "conditions" in props}>
+        <div class="nav-well-conds" role="group" aria-label={props.conditionsAriaLabel ?? "View conditions"}>
+          {props.conditions}
+        </div>
+      </Show>
+    </div>;
+}
+interface NavWellProps<T extends string> extends NavWellFrameProps {
     items: ReadonlyArray<NavWellItem<T>>;
     active: T;
     onSelect: (id: T) => void;
     ariaLabel?: string;
-    conditions?: JSX.Element;
-    conditionsAriaLabel?: string;
 }
 export default function NavWell<T extends string>(props: NavWellProps<T>) {
     let railEl: HTMLDivElement | undefined;
@@ -68,7 +81,7 @@ export default function NavWell<T extends string>(props: NavWellProps<T>) {
         const frame = requestAnimationFrame(place);
         onCleanup(() => cancelAnimationFrame(frame));
     });
-    return (<div class="nav-well">
+    return (<NavWellFrame {...props}>
       <div ref={scrollEl} class="nav-well-scroll" classList={{ "is-clipped-start": clipStart(), "is-clipped-end": clipEnd() }}>
         <div role="tablist" aria-label={props.ariaLabel} ref={railEl} class="nav-well-rail" classList={{ "is-measured": measured() }}>
           <span class="nav-well-marker" aria-hidden="true" ref={markerEl}/>
@@ -79,10 +92,5 @@ export default function NavWell<T extends string>(props: NavWellProps<T>) {
           </For>
         </div>
       </div>
-      <Show when={props.conditionsAriaLabel || "conditions" in props}>
-        <div class="nav-well-conds" role="group" aria-label={props.conditionsAriaLabel ?? "View conditions"}>
-          {props.conditions}
-        </div>
-      </Show>
-    </div>);
+    </NavWellFrame>);
 }

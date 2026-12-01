@@ -1,7 +1,8 @@
 ---
 import { env } from 'cloudflare:workers';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Board from '../components/breakdown/Board.astro';
+import Board from '../components/Board';
+import Explorer from '../components/breakdown/Explorer.astro';
 import SearchBar from '../components/SearchBar';
 import { autofillPath, readProduct } from '../lib/product.server';
 import { parseEntities } from '../lib/data/parse-entities';
@@ -15,7 +16,7 @@ const data = reply?.ok ? await reply.json() : null;
 const results = parseEntities(data && typeof data === 'object' && 'results' in data && Array.isArray(data.results) ? data.results : []);
 ---
 <SiteLayout title="Breakdown · Scoracle" description="Explore player and team statistics by season and peer group.">
-  <Board>
+  <Explorer><Board title="Breakdown" titleAsHeading ariaLabel="Statistics">
     <div class="lookup">
       <SearchBar section="breakdown" placeholder="Search players and teams" client:load />
       {q && (results.length ? <ul aria-label="Matching players and teams">{results.map(entity =>
@@ -24,11 +25,9 @@ const results = parseEntities(data && typeof data === 'object' && 'results' in d
         </a></li>)}</ul>
         : <p>{!path ? 'Enter 2–80 characters.' : !data ? 'Search unavailable. Try again.' : 'No matching players or teams.'}</p>)}
     </div>
-  </Board>
+  </Board></Explorer>
 </SiteLayout>
 <style>
   .lookup { padding: 1rem 0; }
-  .lookup :global(.search-bar-form) { background: var(--surface-staging); border: 1px solid var(--border); }
-  .lookup :global(.search-bar-form:focus-within) { outline: 2px solid var(--text); }
   .lookup a { color: inherit; }
 </style>

@@ -1,7 +1,7 @@
 /* Profile route — the card spread (locked 2026-07-11): TWO portrait cards
    reading as one playing card — meta on the left (the card's "top"),
    content on the right — with the NavWell tray recessed into the desk
-   below both. Narrow viewports stack meta → tray → card. Portrait always;
+   above both. Narrow viewports stack tray → meta → card. Portrait always;
    landscape cards are retired (not on brand). */
 
 .profile-main {
@@ -124,15 +124,15 @@
 
 /* The tray well's surface lives on the NavWell itself (NavWell.css, the
    platform treatment) — the profile owns only its width: the deck stage's
-   width when it sits between the two cards on narrow viewports (card + one
+   width when it sits above the two cards on narrow viewports (card + one
    peeked strip per side, so the rail's edges meet the outermost cards');
-   the grid rule below stretches it under both cards on wide ones. */
+   the grid rule below stretches it across both cards on wide ones. */
 .profile-deck .nav-well {
   max-width: calc(var(--card-width) + 2 * var(--pile-peek-x, 22px));
 }
 
 /* Wide viewports: the spread — meta card left (the playing card's "top"),
-   content card right, tops aligned, the tray well spanning beneath both.
+   content card right, tops aligned, the tray well spanning above both.
    `display: contents` dissolves the .reading-table box so the tray and the
    panes place into their own grid areas. */
 @media (min-width: 1140px) {
@@ -157,8 +157,8 @@
       minmax(0, var(--card-width))
       minmax(0, calc(var(--card-width) + var(--deck-strips)));
     grid-template-areas:
-      "meta panes"
-      "nav  nav";
+      "nav  nav"
+      "meta panes";
     justify-content: center;
     align-items: start;
     gap: 1.25rem 1.5rem;

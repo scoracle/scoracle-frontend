@@ -61,4 +61,5 @@ export interface ProfileContextValue {
      *  set, the Composite renders this entity beside the primary. */
     vs: Accessor<string | null>;
     setVs: (next: string | null) => void;
+    resetConditions: () => void;
 }

@@ -1,13 +1,13 @@
-import { For } from 'solid-js';
-import type { measurementRows } from '../../lib/data/breakdown-measures';
+import { For, Show } from 'solid-js';
+import { formatZ, type measurementRows } from '../../lib/data/breakdown-z-scores';
 
 export default function StatsTable(props: { rows: ReturnType<typeof measurementRows>; primary: string; opponent?: string }) {
   return <table>
-    <caption>{props.opponent ? 'Value / peer percentile' : 'Season statistics'}</caption>
-    <thead><tr><th>Measure</th><th>{props.opponent ? props.primary : 'Value'}</th><th>{props.opponent ?? 'Peer percentile'}</th></tr></thead>
-    <tbody><For each={props.rows}>{row => <tr><th scope="row">{row.fullLabel !== row.label && `${row.label} · `}{row.fullLabel}</th>
-      <td>{row.leftValue ?? '—'}{props.opponent && ` / ${row.leftPercentile ?? '—'}`}</td>
-      <td>{props.opponent ? `${row.rightValue ?? '—'} / ${row.rightPercentile ?? '—'}` : row.leftPercentile ?? '—'}</td>
+    <caption>Core measure z-scores</caption>
+    <thead><tr><th>Measure</th><th>{props.primary}</th><Show when={props.opponent}><th>{props.opponent}</th></Show></tr></thead>
+    <tbody><For each={props.rows}>{row => <tr><th scope="row">{row.label}</th>
+      <td>{formatZ(row.left)}</td>
+      <Show when={props.opponent}><td>{formatZ(row.right)}</td></Show>
     </tr>}</For></tbody>
   </table>;
 }

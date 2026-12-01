@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import { readProduct } from '../../lib/product.server';
-import { breakdownMeasures, measurementRows } from '../../lib/data/breakdown-measures';
+import { breakdownMeasures, measurementRows } from '../../lib/data/breakdown-z-scores';
 import { createProfileContext } from '../../lib/profile-context';
 import type { StatsResponse } from '../../lib/data/stats';
 import type { ProfilePathParts } from '../../lib/utils/profile-url';
@@ -20,7 +20,7 @@ const season = ctx.season() ?? primary?.rating?.season ?? primary?.season;
 const vs = ctx.vs();
 const other = vs && season ? await stats(vs, season) : null;
 const measures = (s: StatsResponse | null) => s?.rating?.season === season
-  ? breakdownMeasures(s?.rating, ctx.rateMode(), ctx.scope(), ctx.scoreModel()) : [];
+  ? breakdownMeasures(s?.rating, ctx.rateMode()) : [];
 const left = measures(primary), right = measures(other);
 ---
 {left.length && (!vs || right.length) ? <section>

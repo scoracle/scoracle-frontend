@@ -16,7 +16,7 @@ import NavWell from "./NavWell";
 import "./Select.css";
 import "./ReadingTable.css";
 import { createArrival } from "../lib/arrival";
-export default function ReadingTable(props: { loading?: JSX.Element; preview?: boolean } = {}) {
+export default function ReadingTable(props: { children?: JSX.Element; loading?: JSX.Element; preview?: boolean } = {}) {
     const ctx = useProfile();
     const data = useProfileReads();
     const products = useProfileProducts();
@@ -237,19 +237,24 @@ export default function ReadingTable(props: { loading?: JSX.Element; preview?: b
     };
     const arrival = createArrival(() => !props.preview && (dealt().length > 0 || products.settled()));
     const holding = () => props.preview || arrival() === 'waiting' || arrival() === 'closing';
+    const hasCards = () => !holding() && visibleTabs().length > 0;
     return (<section class="reading-table" aria-label="Profile content" data-turn={arrival() === 'done' ? undefined : arrival()}>
-      <Show when={!holding() && visibleTabs().length > 0} fallback={<>
+      <Show when={hasCards()} fallback={
           <div class="nav-well reading-table-pending-nav" aria-hidden="true">
             <div class="nav-well-scroll"><div class="nav-well-rail"><span class="nav-well-tab">Reading</span></div></div>
             <div class="nav-well-conds"><span class="select-trigger">Reading</span></div>
           </div>
-          <div class="reading-table-deck" aria-hidden={!holding() && ready() ? "true" : undefined} style={{ visibility: !holding() && ready() ? "hidden" : undefined }}><div class="deck-stage"><div class="reading-table-panes">
-            {props.loading ?? <LoadingCard label="Reading"/>}
-          </div></div></div>
-        </>}>
+        }>
           <NavWell items={navItems()} active={activeTab()} onSelect={ctx.setActiveTab} ariaLabel="Profile section" conditions={<Show when={activeTab() === "scouting"}>
             <a class="select-trigger" href={profilePath(ctx.sport(), ctx.type(), ctx.id(), { section: 'breakdown' })}>Explore in Breakdown →</a>
           </Show>}/>
+      </Show>
+      {props.children}
+      <Show when={hasCards()} fallback={
+          <div class="reading-table-deck" aria-hidden={!holding() && ready() ? "true" : undefined} style={{ visibility: !holding() && ready() ? "hidden" : undefined }}><div class="deck-stage"><div class="reading-table-panes">
+            {props.loading ?? <LoadingCard label="Reading"/>}
+          </div></div></div>
+        }>
           <div class="reading-table-deck">
             <div class="deck-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
               <div class="reading-table-panes">

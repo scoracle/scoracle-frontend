@@ -27,8 +27,8 @@ export default function PizzaSlice(props: {
       <Show when={!props.missing}>
         <path class="pizza-slice-arc" d={describeArc(0, 0, props.innerRadius, sliceRadius(props.stat.percentile, props.innerRadius, props.outerRadius), props.startAngle, props.endAngle, PAD_ANGLE)} fill={percentileTierVar(props.stat.percentile)} fill-opacity="0.85" stroke="var(--chart-ring, #e5e5e5)" stroke-width="1"/>
       </Show>
-      <SliceLabel stat={props.stat} angle={midAngle()} showsTally={props.missing || !fit().fits} labelPercentile={props.labelPercentile ?? props.stat.percentile} outwardLabel={props.outwardLabel} position={props.labelPosition} innerRadius={props.innerRadius} outerRadius={props.outerRadius} labelOffset={props.labelOffset}/>
-      <Show when={!props.missing}>
+      <SliceLabel stat={props.stat} angle={midAngle()} showsTally={props.outwardLabel || props.missing || !fit().fits} labelPercentile={props.labelPercentile ?? props.stat.percentile} outwardLabel={props.outwardLabel} position={props.labelPosition} innerRadius={props.innerRadius} outerRadius={props.outerRadius} labelOffset={props.labelOffset}/>
+      <Show when={!props.missing && !props.outwardLabel}>
         <TallyLabel stat={props.stat} angle={midAngle()} fit={fit()}/>
       </Show>
     </g>);

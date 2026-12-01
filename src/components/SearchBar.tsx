@@ -13,7 +13,6 @@ interface SearchBarProps {
   excludeId?: string;
   onPick?: (entity: AutocompleteEntity) => void;
   placeholder?: string;
-  compact?: boolean;
   section?: 'profile' | 'breakdown';
 }
 
@@ -57,7 +56,7 @@ export default function SearchBar(props: SearchBarProps) {
     onCleanup(() => clearTimeout(blurTimer));
   });
   createEffect(() => {
-    if (mounted() && (props.compact || document.activeElement === document.body)) input.focus({ preventScroll: true });
+    if (mounted() && (props.onPick || document.activeElement === document.body)) input.focus({ preventScroll: true });
   });
   createEffect(() => {
     if (!open()) return;
@@ -122,7 +121,7 @@ export default function SearchBar(props: SearchBarProps) {
       }
     }
   }
-  return <div ref={anchor} class="search-bar" classList={{ "search-bar-hero": !props.compact, "search-bar-compact": !!props.compact }}>
+  return <div ref={anchor} class="search-bar">
     <form action={props.section === 'breakdown' ? '/breakdown' : undefined} method="get" class="search-bar-form" onSubmit={event => event.preventDefault()}>
       <Icon name="search" class="search-bar-icon" size={22} />
       <input ref={input} value={query()} type="text" name={props.section === 'breakdown' ? 'q' : undefined} maxlength={80}
@@ -147,7 +146,7 @@ export default function SearchBar(props: SearchBarProps) {
               onClick={event => { if (props.onPick) { event.preventDefault(); pick(entity); } }}
               class="search-suggestion-item" classList={{ selected: selected() === index() }}>
               <div class="search-suggestion-info"><div class="search-suggestion-name">{entity.name}</div><div class="search-suggestion-meta">{detail(entity)}</div></div>
-              <span class="search-suggestion-sport">{!props.compact && getSportDisplay(entity.sport || 'nba')} {entity.type === 'player' ? 'Player' : 'Team'}</span>
+              <span class="search-suggestion-sport">{getSportDisplay(entity.sport || 'nba')} {entity.type === 'player' ? 'Player' : 'Team'}</span>
             </a>
           }</For>
         </Show>
