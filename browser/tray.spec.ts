@@ -20,7 +20,13 @@ test('native tray restores recents safely, marks identity and overlays the page'
   await expect(tray.locator('.app-tray-recent').last().locator('.app-tray-recent-img')).toHaveCount(0);
   await expect(tray.locator('[aria-label=Leaderboard]')).toHaveAttribute('href', '/leaderboard?sport=NBA');
   const before = await page.locator('main').boundingBox();
+  const toggle = tray.locator('.app-tray-toggle-row');
+  await expect(toggle).toHaveText(/Collapse/);
+  const glyph = toggle.locator('svg');
+  const glyphBefore = await glyph.boundingBox();
   await page.getByRole('button', { name: 'Collapse menu' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await glyph.boundingBox()).toEqual(glyphBefore);
   await expect(tray.locator('.app-tray-recents')).toBeHidden();
   expect(await page.locator('main').boundingBox()).toEqual(before);
   expect(await page.evaluate(() => localStorage.getItem('scoracle.trayExpanded'))).toBe('0');
@@ -89,7 +95,7 @@ test('mobile tray hides desktop extras even with stored expansion', async ({ pag
   await expect(page.locator('.app-tray-brand')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Collapse menu' })).toBeHidden();
   await expect(page.locator('.app-tray-label').first()).toBeHidden();
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('.app-tray').getByRole('button', { name: 'Settings', exact: true }).click();
   const bounds = await page.locator('.app-tray-settings-menu').boundingBox();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);

@@ -1,4 +1,5 @@
 import { createMemo, createSignal, Show } from 'solid-js';
+import { createArrival } from '../../lib/arrival';
 import { createProfileContext, ProfileContext, useProfile, type RateMode, type RatingScope } from '../../lib/profile-context';
 import { createProfileProducts, ProfileProductsContext, useProfileProducts, type ProductKey } from '../../lib/profile-products';
 import type { ProfilePathParts } from '../../lib/utils/profile-url';
@@ -9,7 +10,7 @@ import { breakdownMeasures, measurementRows } from '../../lib/data/breakdown-z-s
 import StatsTable from './StatsTable';
 import ButterflyChart from '../ButterflyChart';
 import CompareControl from '../CompareControl';
-import Board from '../Board';
+import Board, { BoardLoading } from '../Board';
 import Select from '../Select';
 import { NavWellFrame } from '../NavWell';
 import './EntityMeasures.css';
@@ -62,7 +63,8 @@ function Measurements() {
   });
   const keys = (): ProductKey[] => ctx.vs() ? ['stats', 'comparisonStats', 'comparisonMeta'] : ['stats'];
   const failed = () => keys().filter(key => products.resources[key].state().status === 'error');
-  const pending = () => keys().some(key => products.resources[key].state().status === 'pending');
+  const arrival = createArrival();
+  const loading = () => arrival() !== 'done' || keys().some(key => products.resources[key].state().status === 'pending');
   const measure = (r?: StatsRating | null) => breakdownMeasures(r, ctx.rateMode());
   const left = createMemo(() => rating()?.season === season() ? measure(rating()) : []);
   const other = () => reads.comparisonStats()?.rating;
@@ -101,10 +103,10 @@ function Measurements() {
           disabled={!ctx.vs() && !ctx.season() && ctx.scope() === 'all' && ctx.rateMode() === 'default' && ctx.scoreModel() === 'regular'}>Reset</button>
       </>}/>
     </section>
-    <Board title="Breakdown" titleAsHeading scope={primary()} ariaLabel="Statistics">
+    <Board title="Breakdown" titleAsHeading scope={primary()} ariaLabel="Statistics" loading={!failed().length && loading()}>
       <section id="statistics" class="entity-measures" aria-label="Explore measurements">
         <Show when={!failed().length} fallback={<p role="alert">Measurements are unavailable. <button onClick={() => failed().forEach(key => void products.load(key))}>Try again</button></p>}>
-          <Show when={!pending()} fallback={<p role="status">Loading measurements…</p>}>
+          <Show when={!loading()} fallback={<BoardLoading label="Loading measurements" />}>
             <Show when={left().length && (!ctx.vs() || right().length)} fallback={<p>No measurements for {ctx.vs() ? 'this comparison' : 'this entity'} under these conditions.</p>}>
               <div class="measure-grid">
                 <p>{season()} season · Core z-scores</p>

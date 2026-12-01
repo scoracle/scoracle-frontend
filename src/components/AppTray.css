@@ -8,7 +8,7 @@
    box is 24px, so every glyph sits at the same x whether open or closed —
    only the label appears; nothing slides.
 
-   Rows: brand (home/search), expand, Leaderboard, Settings.
+   Rows: brand (home/search), Leaderboard, Breakdown, recents, expand/collapse, Settings.
    Edges (Scott, 2026-09-07): the rail
    has NO line. The step from desk tone
    to staging tone is the edge — the way a sidebar separates from its page
@@ -52,9 +52,7 @@ scoracle-tray { display: contents; }
 }
 
 /* ─── Header row: the brand mark ────────────────────────────────────────
-   The mark anchors top-left in both postures and is the home link. Open,
-   the collapse glyph sits at the far right of the same row. Fixed height
-   so the rows below never move between postures. */
+   The mark anchors top-left in both postures. */
 .app-tray-top {
   display: flex;
   align-items: center;
@@ -89,32 +87,6 @@ scoracle-tray { display: contents; }
 .app-tray-logo {
   width: 2.5rem;
   height: 2.5rem;
-}
-
-.app-tray-toggle {
-  position: relative;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  margin-right: 2px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.app-tray-toggle:hover,
-.app-tray-toggle:focus-visible {
-  color: var(--text);
-  background-color: var(--surface-hover);
-  outline: none;
 }
 
 /* ─── Rows — one anatomy in both postures ────────────────────────────────
@@ -259,7 +231,7 @@ scoracle-tray { display: contents; }
   stroke: none;
 }
 
-/* ─── Foot: the Settings row ─────────────────────────────────────────── */
+/* ─── Foot: tray toggle and Settings ─────────────────────────────────── */
 
 .app-tray-foot {
   margin-top: auto;
@@ -415,7 +387,6 @@ scoracle-tray { display: contents; }
     margin: 0;
   }
 
-  .app-tray-toggle,
   .app-tray-toggle-row,
   .app-tray-label,
   .app-tray-expanded .app-tray-label, /* out-specifies the open reveal — a desktop-persisted open state must not leak labels into the bar */
@@ -491,7 +462,6 @@ scoracle-tray { display: contents; }
   .app-tray,
   .app-tray-row,
   .app-tray-brand,
-  .app-tray-toggle,
   .app-tray-legal-link,
   .app-tray-tip {
     transition: none;

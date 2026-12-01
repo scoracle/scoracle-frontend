@@ -3,6 +3,9 @@
 </div>
 <style>
   .explorer { position: relative; padding: clamp(1rem, 3vw, 3rem) 1rem; overflow-wrap: anywhere; }
+  @media (scripting: none) {
+    .explorer :global(.board-loading-art[role="status"]) { display: none; }
+  }
   @media (min-width: 769px) {
     :global(main:has(.explorer)) { padding-left: 5.5rem; }
     :global(#app:has(.app-tray-expanded) main:has(.explorer)) { padding-left: 16.625rem; }

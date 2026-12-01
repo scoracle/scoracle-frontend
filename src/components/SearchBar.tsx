@@ -12,6 +12,7 @@ interface SearchBarProps {
   entityType?: 'player' | 'team';
   excludeId?: string;
   onPick?: (entity: AutocompleteEntity) => void;
+  onSearchStart?: () => void;
   placeholder?: string;
   section?: 'profile' | 'breakdown';
 }
@@ -43,6 +44,7 @@ export default function SearchBar(props: SearchBarProps) {
       pendingLoad = directory.load(null);
       return;
     }
+    props.onSearchStart?.();
     const params = new URLSearchParams({ q: trimmed });
     if (props.sport) params.set('sport', props.sport.toLowerCase());
     if (props.entityType) params.set('type', props.entityType);

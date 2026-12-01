@@ -62,8 +62,7 @@ function writeExpanded(value: boolean) {
 
 export function mountAppTray(root: HTMLElement): () => void {
     const nav = root.querySelector<HTMLElement>('nav')!;
-    const expand = root.querySelector<HTMLButtonElement>('.app-tray-toggle-row')!;
-    const collapse = root.querySelector<HTMLButtonElement>('.app-tray-toggle')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.app-tray-toggle-row')!;
     const settings = root.querySelector<HTMLButtonElement>('button[aria-label="Settings"]')!;
     const template = root.querySelector<HTMLTemplateElement>('template')!;
     const recents = root.querySelector<HTMLElement>('.app-tray-recents')!;
@@ -113,8 +112,8 @@ export function mountAppTray(root: HTMLElement): () => void {
     let expanded = readExpanded();
     function renderExpanded() {
         nav.classList.toggle('app-tray-expanded', expanded);
-        expand.hidden = expanded;
-        collapse.hidden = !expanded;
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.setAttribute('aria-label', expanded ? 'Collapse menu' : 'Expand menu');
         recents.hidden = !expanded || !list.length;
     }
     renderExpanded();
@@ -146,7 +145,7 @@ export function mountAppTray(root: HTMLElement): () => void {
     }
     function onClick(event: MouseEvent) {
         const target = (event.target as Element).closest('button, a');
-        if (target === expand || target === collapse) {
+        if (target === toggle) {
             expanded = !expanded;
             writeExpanded(expanded);
             renderExpanded();

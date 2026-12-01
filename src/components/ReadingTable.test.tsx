@@ -380,7 +380,7 @@ describe("ReadingTable lift (pick up the card)", () => {
 });
 
 describe("ReadingTable controls", () => {
-  it("links Scouting to Breakdown without offering scope controls on the card", async () => {
+  it("keeps the profile rail limited to card navigation", async () => {
 
     hoisted.registry.push(
       pane("scouting", "Scouting", () => <div data-testid="active-pane">Active scouting</div>),
@@ -391,7 +391,7 @@ describe("ReadingTable controls", () => {
 
     expect(screen.getByTestId("active-pane").textContent).toBe("Active scouting");
     expect(screen.queryByRole("button", { name: /^Season:/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Explore in Breakdown/ }).getAttribute("href")).toBe("/breakdown/nba/player/177");
+    expect(screen.queryByRole("link", { name: /Breakdown/ })).toBeNull();
   });
 
   });

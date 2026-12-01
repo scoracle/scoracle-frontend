@@ -6,14 +6,12 @@ import type { JSX } from "solid-js";
 import { createMemo } from "solid-js";
 import { Show, For, createEffect, createSignal, onCleanup, on, untrack, } from "solid-js";
 import { useProfile, type ProfileTab } from "../lib/profile-context";
-import { profilePath } from "../lib/utils/profile-url";
 import { CARD_REGISTRY, type CardDef } from "./card-registry";
 import { pillarLabel, transferNoun, characterName } from "../lib/cards/card-meta";
 import { hasDeckContent } from "../lib/cards/deck-presence";
 import { deckProducts } from "./ProductPane";
 import LoadingCard from "./LoadingCard";
 import NavWell from "./NavWell";
-import "./Select.css";
 import "./ReadingTable.css";
 import { createArrival } from "../lib/arrival";
 export default function ReadingTable(props: { children?: JSX.Element; loading?: JSX.Element; preview?: boolean } = {}) {
@@ -242,12 +240,9 @@ export default function ReadingTable(props: { children?: JSX.Element; loading?: 
       <Show when={hasCards()} fallback={
           <div class="nav-well reading-table-pending-nav" aria-hidden="true">
             <div class="nav-well-scroll"><div class="nav-well-rail"><span class="nav-well-tab">Reading</span></div></div>
-            <div class="nav-well-conds"><span class="select-trigger">Reading</span></div>
           </div>
         }>
-          <NavWell items={navItems()} active={activeTab()} onSelect={ctx.setActiveTab} ariaLabel="Profile section" conditions={<Show when={activeTab() === "scouting"}>
-            <a class="select-trigger" href={profilePath(ctx.sport(), ctx.type(), ctx.id(), { section: 'breakdown' })}>Explore in Breakdown →</a>
-          </Show>}/>
+          <NavWell items={navItems()} active={activeTab()} onSelect={ctx.setActiveTab} ariaLabel="Profile section"/>
       </Show>
       {props.children}
       <Show when={hasCards()} fallback={

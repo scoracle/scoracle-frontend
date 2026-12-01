@@ -49,7 +49,8 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
   await face.focus(); await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('link', { name: /Explore in Breakdown/ }).click();
+  await expect(page.locator('.reading-table a[href^="/breakdown"]')).toHaveCount(0);
+  await page.goto('/breakdown/nba/player/177');
   await expect(page.getByRole('row', { name: /Touches/ })).toHaveCount(0);
   const dataRows = page.locator('.entity-measures tbody tr');
   await expect(dataRows).toHaveCount(2);

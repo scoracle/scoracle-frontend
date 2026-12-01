@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Board from '../components/Board';
 import Explorer from '../components/breakdown/Explorer.astro';
-import SearchBar from '../components/SearchBar';
+import BreakdownSearch from '../components/breakdown/BreakdownSearch';
 import { autofillPath, readProduct } from '../lib/product.server';
 import { parseEntities } from '../lib/data/parse-entities';
 import { profilePath } from '../lib/utils/profile-url';
@@ -18,7 +18,7 @@ const results = parseEntities(data && typeof data === 'object' && 'results' in d
 <SiteLayout title="Breakdown · Scoracle" description="Explore player and team statistics by season and peer group.">
   <Explorer><Board title="Breakdown" titleAsHeading ariaLabel="Statistics">
     <div class="lookup">
-      <SearchBar section="breakdown" placeholder="Search players and teams" client:load />
+      <BreakdownSearch hasQuery={!!q} client:load />
       {q && (results.length ? <ul aria-label="Matching players and teams">{results.map(entity =>
         <li><a href={profilePath(entity.sport!, entity.type, entity.id, { section: 'breakdown', name: entity.name })}>
           {entity.name} · {entity.sport?.toUpperCase()} {entity.type}
