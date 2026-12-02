@@ -15,10 +15,6 @@ export function createDeckScoreReader(_ctx: ProfileContextValue, data: ProfileRe
         case "scouting": {
             return () => data.report()?.commentary?.card_score ?? null;
         }
-        case "narratives": {
-            const news = createMemo(data.news);
-            return () => news()?.card_score;
-        }
         case "transfers": {
             const transfers = createMemo(data.transfers);
             return () => transfers()?.card_score;

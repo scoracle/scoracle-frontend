@@ -4,7 +4,7 @@ import type { ProfileTab } from '../lib/profile-context';
 import { CardVessel } from './Card';
 import LoadingCard from './LoadingCard';
 export const deckProducts: Record<ProfileTab, ProductKey[]> = {
-  scouting: ['stats', 'report'], narratives: ['news'], transfers: ['transfers'],
+  scouting: ['stats', 'report'], transfers: ['transfers'],
   vibe: ['vibe'], momentum: ['momentum', 'summary'], sigil: ['sigil'],
 };
 export default function ProductPane(props: { deck: ProfileTab; label: string; children: JSX.Element }) {

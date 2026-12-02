@@ -9,7 +9,7 @@
  * say "the sweet spot is the middle" without bending the scale.
  *
  * Deck assignment (Scott, 2026-07-23):
- *   Wands → The Scout        Swords → The Journalist   Pentacles → The Insider
+ *   Wands → The Scout        Pentacles → The Insider
  *   Cups  → The Influencer   court ladder → The Analyst   majors → the Oracle
  *
  * Pip decks map Ace-Ten onto ranks 0-9 in suit order; the names are the
@@ -53,7 +53,6 @@ function pipDeck(suit: "wands" | "swords" | "pentacles" | "cups", suitName: stri
 }
 export const TAROT_DECKS: Record<ProfileTab, readonly TarotCard[]> = {
     scouting: pipDeck("wands", "Wands"),
-    narratives: pipDeck("swords", "Swords"),
     transfers: pipDeck("pentacles", "Pentacles"),
     vibe: pipDeck("cups", "Cups"),
     /* The Analyst climbs the court: trajectory as rank, Page to King. Numerals

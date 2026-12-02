@@ -3,7 +3,7 @@ import type { EntityType } from "../lib/types";
 // Rendered profile tabs — the character cards in table order (locked
 // 2026-07-22): one card per character. Share/OG-only card ids live in
 // `lib/cards/card-meta.ts`.
-export type ProfileTab = "scouting" | "narratives" | "transfers" | "vibe" | "momentum" | "sigil";
+export type ProfileTab = "scouting" | "transfers" | "vibe" | "momentum" | "sigil";
 /**
  * Rating scope (cohort re-rank). `all` = positionless rating_rank;
  * the others re-rank the composite WITHIN the cohort (from rating_scoped_ranks):

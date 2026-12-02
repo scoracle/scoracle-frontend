@@ -16,10 +16,6 @@ export function hasDeckContent(data: ProfileResults, mode: string, deck: Profile
         }
         // The list reads stay optional the whole way down, like the cards' own:
         // a partial payload is a card with nothing to say, not a thrown read.
-        case "narratives": {
-            const news = data.news;
-            return (news?.narratives?.length ?? 0) > 0;
-        }
         case "transfers": {
             const transfers = data.transfers;
             return !!(transfers?.headline || transfers?.wire_read || transfers?.transfers?.length);

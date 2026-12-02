@@ -44,8 +44,6 @@ export function characterName(cardId: ProfileTab): string {
   switch (cardId) {
     case "scouting":
       return "The Scout";
-    case "narratives":
-      return "The Journalist";
     case "transfers":
       return "The Insider";
     case "vibe":
@@ -89,7 +87,6 @@ export function fantasySupported(sport: string): boolean {
  */
 export const DECK_HUES: Record<ProfileTab, string> = {
   scouting: "var(--deck-scouting)",
-  narratives: "var(--deck-narratives)",
   transfers: "var(--deck-transfers)",
   vibe: "var(--deck-vibe)",
   momentum: "var(--deck-momentum)",

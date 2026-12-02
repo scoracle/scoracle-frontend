@@ -20,7 +20,7 @@ describe("Meaning-led card sky", () => {
     expect(cardSky("scouting", 61, "team")).toBe("sun");
   });
   it("gives busyness a sunny middle, a cloudy quiet wire and a lunar storm", () => {
-    for (const card of ["narratives", "transfers"] as const) {
+    for (const card of ["transfers"] as const) {
       for (const type of ["player", "team"] as const) {
         for (const score of [0, 14, 15, 39]) expect(cardSky(card, score, type)).toBe("clouds");
         for (const score of [40, 55, 69]) expect(cardSky(card, score, type)).toBe("sun");
@@ -29,7 +29,7 @@ describe("Meaning-led card sky", () => {
     }
   });
   it("keeps missing scores blank and excludes Momentum, Sigil and the Board", () => {
-    for (const card of ["scouting", "narratives", "transfers", "vibe"] as const) {
+    for (const card of ["scouting", "transfers", "vibe"] as const) {
       for (const score of [null, undefined, NaN, Infinity, -Infinity]) expect(cardSky(card, score, "team")).toBeNull();
     }
     for (const card of ["momentum", "sigil", "leaderboard"] as const) {

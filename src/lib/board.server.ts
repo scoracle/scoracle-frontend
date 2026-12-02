@@ -5,7 +5,7 @@ export function boardPath(url: URL): string | null {
   const p = url.searchParams;
   const allowed = ['sport', 'board', 'type', 'metric', 'season', 'rate', 'leagueId', 'teamId', 'conference', 'division', 'positionGroup'];
   if ([...p.keys()].some(key => !allowed.includes(key) || p.getAll(key).length !== 1)) return null;
-  if (!['nba', 'nfl', 'football'].includes(p.get('sport') ?? '') || !['rating', 'fantasy', 'vibes', 'momentum', 'sigil', 'news', 'transfers'].includes(p.get('board') ?? '')) return null;
+  if (!['nba', 'nfl', 'football'].includes(p.get('sport') ?? '') || !['rating', 'fantasy', 'vibes', 'momentum', 'sigil', 'transfers'].includes(p.get('board') ?? '')) return null;
   for (const key of ['season', 'leagueId', 'teamId']) {
     if (p.has(key) && (!/^[1-9]\d*$/.test(p.get(key)!) || !Number.isSafeInteger(Number(p.get(key))))) return null;
   }

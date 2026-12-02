@@ -55,7 +55,7 @@ for (const [query, title, canonicalQuery] of [
   ['sport=NFL&board=trending&type=team&metric=rating', 'NFL Momentum', 'sport=NFL&board=momentum&type=team'],
   ['sport=football&board=transfers&teamId=33', 'Football Transfers', 'sport=FOOTBALL&board=transfers'],
   ['sport=nba&board=fantasy&season=2024', 'NBA Fantasy', 'sport=NBA&board=fantasy'],
-  ['sport=nba&board=narratives', 'NBA Narratives', 'sport=NBA&board=news'],
+  ['sport=nba&board=narratives', 'NBA Vibe', 'sport=NBA&board=vibes'],
   ['sport=invalid&board=invalid', 'NBA Scouting', 'sport=NBA'],
 ]) {
   const path = `/leaderboard?${query}`;

@@ -43,7 +43,7 @@ export function tierColorScore(score: number): string {
  * Map a BUSYNESS score (0-99 news/transfer activity) onto a non-monotonic
  * scale (Scott, 2026-07-23): blue when the wire is quiet (apathy), green in
  * the controlled-action sweet spot, red when it's chaos. Used by the two
- * busyness lenses only (Narratives/The Journalist, Transfers/The Insider).
+ * busyness lenses only (Transfers/The Insider).
  *
  * The --busyness-* tokens ship in @scoracle/tokens ≥0.11 (theme-invariant,
  * like the percentile set — cardstock never themes); the hexes remain as
@@ -63,12 +63,11 @@ function tierColorBusyness(score: number): string {
  * that paints a card score, agree.
  *
  *   scouting              — magnitude for players, percentile for teams
- *   narratives, transfers — the non-monotonic busyness scale
+ *   transfers — the non-monotonic busyness scale
  *   everything else       — percentile-style 1-100 reads
  */
 export function cardScoreColor(cardId: CardId, score: number, type: EntityType): string {
   switch (cardId) {
-    case "narratives":
     case "transfers":
       return tierColorBusyness(score);
     case "scouting":

@@ -12,7 +12,6 @@
 import type { ProfileTab } from "../../contexts/profile";
 const VALID_TABS: ReadonlySet<ProfileTab> = new Set<ProfileTab>([
     "scouting",
-    "narratives",
     "transfers",
     "vibe",
     "momentum",
@@ -25,7 +24,7 @@ export const DEFAULT_TAB: ProfileTab = "scouting";
 //   profile/stats/rating → scouting   (the Scout's one turn merges chart + report)
 //   composite/traits/specialist → scouting  (pre-Sigil-convergence ids, same fate)
 //   compare/leaderboard/roster → scouting   (compare lives on Scouting; leaders → /leaderboard)
-//   news → narratives          (the Journalist's card keeps the content, new name)
+//   news/narratives → vibe (unified reporting)
 //   trends/starline → momentum (the rating+vibe trajectory)
 //   vibes → sigil              (the pre-convergence synthesis id — unchanged mapping)
 //   suitors → transfers        (the Insider's card is real now — better landing than News)
@@ -41,7 +40,8 @@ const TAB_ALIASES: Record<string, ProfileTab> = {
     compare: "scouting",
     leaderboard: "scouting",
     roster: "scouting",
-    news: "narratives",
+    news: "vibe",
+    narratives: "vibe",
     trends: "momentum",
     starline: "momentum",
     vibes: "sigil",
@@ -62,7 +62,7 @@ export function deriveInitialTab(tabParam: string | undefined, newsViewParam?: s
     const raw = (tabParam ?? "").toLowerCase();
     const tab = (TAB_ALIASES[raw] ?? raw) as ProfileTab;
     const resolved = VALID_TABS.has(tab) ? tab : DEFAULT_TAB;
-    if (resolved === "narratives") {
+    if (raw === "news" || raw === "narratives") {
         const view = (newsViewParam ?? "").toLowerCase();
         if (view === "transfers")
             return "transfers";

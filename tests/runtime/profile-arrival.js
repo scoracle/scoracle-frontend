@@ -4,7 +4,7 @@
 function observeProfileArrival(products) {
   const result = window.__profileArrival = { requests: [], marks: {}, shifts: [], rings: [] };
   const fetchOriginal = window.fetch;
-  const keys = ['stats', 'report', 'news', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
+  const keys = ['scouting', 'report', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     const key = url.pathname.slice('/api/'.length);

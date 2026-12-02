@@ -5,7 +5,7 @@ import NavWell from "./NavWell";
 describe("NavWell", () => {
   const items = [
     { id: "scouting", label: "Scouting" },
-    { id: "narratives", label: "Narratives" },
+    { id: "transfers", label: "Transfers" },
   ] as const;
 
   it("renders a labelled tablist with aria-selected on the active tab", () => {
@@ -22,10 +22,10 @@ describe("NavWell", () => {
     const rail = screen.getByRole("tablist", { name: "Profile section" });
     expect(rail.classList.contains("nav-well-rail")).toBe(true);
     expect(screen.getByRole("tab", { name: "Scouting" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("tab", { name: "Narratives" }).getAttribute("aria-selected")).toBe("false");
+    expect(screen.getByRole("tab", { name: "Transfers" }).getAttribute("aria-selected")).toBe("false");
 
-    fireEvent.click(screen.getByRole("tab", { name: "Narratives" }));
-    expect(onSelect).toHaveBeenCalledWith("narratives");
+    fireEvent.click(screen.getByRole("tab", { name: "Transfers" }));
+    expect(onSelect).toHaveBeenCalledWith("transfers");
   });
 
   it("renders the marker as presentation-only chrome", () => {

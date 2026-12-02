@@ -1,12 +1,12 @@
 import { fantasySupported, transferNoun } from "../cards/card-meta.ts";
-export type BoardId = "rating" | "fantasy" | "vibes" | "momentum" | "sigil" | "news" | "transfers";
-// Transfers lights Narratives; fantasy lights Scouting. Both remain URL-reachable.
+export type BoardId = "rating" | "fantasy" | "vibes" | "momentum" | "sigil" | "transfers";
+// Fantasy is a Scouting scope.
 export const BOARD_ITEMS: ReadonlyArray<{
     id: BoardId;
     label: string;
 }> = [
     { id: "rating", label: "Scouting" },
-    { id: "news", label: "Narratives" },
+    { id: "transfers", label: "Transfers" },
     { id: "vibes", label: "Vibe" },
     { id: "momentum", label: "Momentum" },
     { id: "sigil", label: "Sigil" },
@@ -17,7 +17,6 @@ export const BOARD_BLURB: Record<BoardId, string> = {
     vibes: "Highest sentiment, last 48h",
     momentum: "Biggest risers — vibe or rating",
     sigil: "Holistic synthesis scores",
-    news: "Leading narratives by impact",
     transfers: "Rumors by heat index",
 };
 export function boardSource(params: (key: string) => string | undefined, fallbackSport: () => string = () => "nba") {
@@ -33,9 +32,9 @@ export function boardSource(params: (key: string) => string | undefined, fallbac
             return "rating";
         if (b === "trending" || b === "momentum")
             return "momentum";
-        if (b === "narratives")
-            return "news";
-        return b === "vibes" || b === "news" || b === "transfers" || b === "sigil"
+        if (b === "narratives" || b === "news")
+            return "vibes";
+        return b === "vibes" || b === "transfers" || b === "sigil"
             ? b
             : "rating";
     };

@@ -14,7 +14,7 @@ import { createEffect, createMemo, createSignal, Show, For, onMount, on, untrack
 
 import { SPORTS } from "../lib/types";
 
-import type { VibeLeader, SigilLeader, TrendingLeader, NewsLeader, TransferLeader, LeaderboardEntry } from "../lib/data/leaderboard";
+import type { VibeLeader, SigilLeader, TrendingLeader, TransferLeader, LeaderboardEntry } from "../lib/data/leaderboard";
 import type { AutocompleteEntity, TeamMeta } from "../lib/types";
 import { tierColor, tierColorScore } from "../lib/utils/tier-color";
 import { transferStageLabel } from "../lib/utils/transfer-stage";
@@ -139,12 +139,8 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     });
     const source = boardSource(params);
     const { sport, board, entityType, metric, seasonParam, leagueId, conference, division, positionGroup, rate } = source;
-    // Which tab is lit: the off-rail boards light their parent (transfers is
-    // the Narratives facet; fantasy is a rating scope).
     const activeTab = (): BoardId => {
         const b = board();
-        if (b === "transfers")
-            return "news";
         if (b === "fantasy")
             return "rating";
         return b;
@@ -171,7 +167,6 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     const showTypeToggle = () => board() !== "transfers" && board() !== "fantasy";
     // The vibe/rating scope toggle is the Momentum board's distinguishing control.
     const showMetricToggle = () => board() === "momentum";
-    const showNewsViewToggle = () => board() === "news" || board() === "transfers";
     // Season filter — Rating board only. Null ⇒ the backend's latest rated season.
     // Per-x ranking on the rating board (players): rank by a rating_modes block.
     const RATE_OPTIONS: Record<string, {
@@ -342,24 +337,6 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
                 metricColor: r.fantasy_rank == null ? null : tierColor(r.fantasy_rank),
             }));
         }
-        if (d.kind === "news") {
-            // news board (NewsLeader): the hottest narrative, ranked by impact; the
-            // headline is the sub-line, the write-up the expandable blurb.
-            return (d.rows as NewsLeader[]).map((r) => ({
-                rank: r.rank,
-                href: profileHref(s, r.entity_type, r.id, r.name, "news"),
-                avatar: r.image,
-                photo: r.entity_type === "player",
-                teamId: r.team_id,
-                crest: r.entity_type === "player" ? r.team_logo : null,
-                name: r.name,
-                sub: r.headline,
-                subAccent: newsTrajectoryLabel(r.trajectory, r.trajectory_label),
-                metric: String(r.heat),
-                metricColor: tierColor(r.heat),
-                blurbSource: sourceAttribution(r.source_count, r.source_names),
-            }));
-        }
         if (d.kind === "momentum") {
             // Momentum board (legacy payload name: trending): the risers — the recent rise (+N) as the metric,
             // color-tiered by rise magnitude; scoped to vibe or rating via the metric toggle.
@@ -442,7 +419,6 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     // plain stock.
     const BOARD_DECK: Record<BoardId, CardId | undefined> = {
         rating: "scouting",
-        news: "narratives",
         transfers: "transfers",
         vibes: "vibe",
         momentum: "momentum",
@@ -454,7 +430,6 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     const metricLabel = (): string => {
         switch (board()) {
             case "fantasy": return "Fantasy";
-            case "news": return "Impact";
             case "transfers": return "Heat";
             case "vibes": return "Vibe";
             case "sigil": return "Sigil";
@@ -477,7 +452,7 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
             if (season)
                 parts.push(`${season} season`);
         }
-        if (b === "news" || b === "transfers")
+        if (b === "transfers")
             parts.push("latest output");
         if (b === "momentum")
             parts.push(metric() === "rating" ? "rating trajectory" : "vibe trajectory");
@@ -498,7 +473,7 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     return (<>
           {/* Board tabs on top (tabs = products); the conditions line below,
         opening with the sport (conditions = scopes). Both in the well. */}
-          <NavWell items={BOARD_ITEMS} active={activeTab()} onSelect={selectBoard} ariaLabel="Select leaderboard" conditionsAriaLabel="Leaderboard view controls" conditions={<>
+          <NavWell items={BOARD_ITEMS.map(item => item.id === "transfers" ? { ...item, label: transferNoun(sport()) } : item)} active={activeTab()} onSelect={selectBoard} ariaLabel="Select leaderboard" conditionsAriaLabel="Leaderboard view controls" conditions={<>
               <Select options={SPORT_OPTIONS} value={sport()} onChange={(id) => setParams({ sport: id.toUpperCase(), leagueId: null, conference: null, division: null, teamId: null, positionGroup: null })} ariaLabel="Sport"/>
               <Show when={showTypeToggle()}>
                 <Select options={TYPE_OPTIONS} value={entityType()} onChange={(id) => setParams({ type: id === "player" ? null : id, positionGroup: null })} ariaLabel="Players or teams"/>
@@ -520,13 +495,6 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
               </Show>
               <Show when={showMetricToggle()}>
                 <Select options={METRIC_OPTIONS} value={metric()} onChange={(id) => setParams({ metric: id === "vibe" ? null : id })} ariaLabel="Momentum metric"/>
-              </Show>
-              {/* Transfers/Trades shares the Narratives rail item. */}
-              <Show when={showNewsViewToggle()}>
-                <Select options={[
-                { value: "news", label: "Narratives" },
-                { value: "transfers", label: transferNoun(sport()) },
-            ]} value={board()} onChange={(id) => setParams({ board: id })} ariaLabel="News view"/>
               </Show>
               {/* Per-x ranking (the scope collapse, 2026-09-05): rank the
             rating board by a per-x block — the rate ladder the Profile

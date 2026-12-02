@@ -92,14 +92,14 @@ describe("ReadingTable panes", () => {
   it("renders all registry-visible panes in the tree", async () => {
     hoisted.registry.push(
       pane("scouting", "Scouting", () => <div data-testid="scouting-pane">Scouting body</div>),
-      pane("narratives", "Narratives", () => <div data-testid="narratives-pane">Narratives body</div>),
+      pane("vibe", "Vibe", () => <div data-testid="vibe-pane">Vibe body</div>),
       pane("transfers", "Transfers", () => <div data-testid="transfers-pane">Transfers body</div>),
     );
 
     await renderReadingTable("scouting");
 
     expect(screen.getByTestId("scouting-pane")).toBeTruthy();
-    expect(screen.getByTestId("narratives-pane")).toBeTruthy();
+    expect(screen.getByTestId("vibe-pane")).toBeTruthy();
     expect(screen.getByTestId("transfers-pane")).toBeTruthy();
     expect(screen.getAllByRole("tabpanel", { hidden: true })).toHaveLength(3);
     expect(screen.queryByRole("button", { name: "Week" })).toBeNull();
@@ -384,7 +384,7 @@ describe("ReadingTable controls", () => {
 
     hoisted.registry.push(
       pane("scouting", "Scouting", () => <div data-testid="active-pane">Active scouting</div>),
-      pane("narratives", "Narratives", () => <div>Narratives body</div>),
+      pane("vibe", "Vibe", () => <div>Vibe body</div>),
     );
 
     await renderReadingTable("scouting");
@@ -417,7 +417,7 @@ describe("ReadingTable dealt deck", () => {
   const threeCardRegistry = () =>
     hoisted.registry.push(
       pane("scouting", "Scouting", () => <div data-testid="scouting-pane">Scouting body</div>),
-      pane("narratives", "Narratives", () => <div data-testid="narratives-pane">Narratives body</div>),
+      pane("vibe", "Vibe", () => <div data-testid="vibe-pane">Vibe body</div>),
       pane("sigil", "Sigil", () => <div data-testid="sigil-pane">Sigil body</div>),
     );
 
@@ -428,8 +428,8 @@ describe("ReadingTable dealt deck", () => {
     await renderReadingTable("scouting");
 
     expect(screen.getAllByRole("tab")).toHaveLength(2);
-    expect(screen.queryByRole("tab", { name: "Narratives" })).toBeNull();
-    expect(screen.queryByTestId("narratives-pane")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Vibe" })).toBeNull();
+    expect(screen.queryByTestId("vibe-pane")).toBeNull();
     expect(screen.getAllByRole("tabpanel", { hidden: true })).toHaveLength(2);
   });
 
@@ -448,35 +448,35 @@ describe("ReadingTable dealt deck", () => {
 
   it("lands a deep link to an unheld card on the first card the entity does hold", async () => {
     threeCardRegistry();
-    dealFrom(() => ["narratives", "sigil"]);
+    dealFrom(() => ["vibe", "sigil"]);
     const ctx = liveContext("scouting");
 
     await renderReadingTable("scouting", ctx);
 
     // The table deals what it has, and the URL is corrected to match it.
     const active = document.querySelector(".reading-table-pane.active")!;
-    expect(active.textContent).toContain("Narratives body");
-    await waitFor(() => expect(ctx.setActiveTab).toHaveBeenCalledWith("narratives"));
+    expect(active.textContent).toContain("Vibe body");
+    await waitFor(() => expect(ctx.setActiveTab).toHaveBeenCalledWith("vibe"));
   });
 
   it("keeps the card in hand on the table when its conditions empty it", async () => {
     threeCardRegistry();
-    const [held, setHeld] = createSignal<ProfileTab[]>(["scouting", "narratives", "sigil"]);
+    const [held, setHeld] = createSignal<ProfileTab[]>(["scouting", "vibe", "sigil"]);
     dealFrom(held);
-    const ctx = liveContext("narratives");
+    const ctx = liveContext("vibe");
 
-    await renderReadingTable("narratives", ctx);
+    await renderReadingTable("vibe", ctx);
     expect(screen.getAllByRole("tab")).toHaveLength(3);
 
-    // The Journalist runs dry under the newly chosen scope: the card being
+    // The Influencer runs dry under the newly chosen scope: the card being
     // read shows its Veil rather than vanishing mid-turn.
     setHeld(["scouting", "sigil"]);
     await waitFor(() => expect(screen.getAllByRole("tab")).toHaveLength(3));
-    expect(screen.getByRole("tab", { name: "Narratives" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Vibe" })).toBeTruthy();
     expect(ctx.setActiveTab).not.toHaveBeenCalled();
 
     // …and leaves the table once the reader moves on.
     fireEvent.click(screen.getByRole("tab", { name: "Sigil" }));
-    await waitFor(() => expect(screen.queryByRole("tab", { name: "Narratives" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("tab", { name: "Vibe" })).toBeNull());
   });
 });

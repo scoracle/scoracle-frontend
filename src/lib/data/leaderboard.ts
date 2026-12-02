@@ -73,24 +73,6 @@ export interface SigilLeaderboardResponse {
     count: number;
     leaders: SigilLeader[];
 }
-export interface NewsLeader extends BoardEntry {
-    updated_at: string | null;
-    generated_at: string | null;
-    source_count: number;
-    source_names: string[];
-    source_latest_at: string | null;
-    source_oldest_at: string | null;
-    trajectory: NewsTrajectory | null;
-    trajectory_label: string | null;
-}
-export interface NewsLeaderboardResponse {
-    page: "news_leaderboard";
-    sport: string;
-    entity_type: string;
-    scope: NewsTimeScope;
-    count: number;
-    leaders: NewsLeader[];
-}
 export interface TransferLeader {
     player_id: number;
     player_name: string;

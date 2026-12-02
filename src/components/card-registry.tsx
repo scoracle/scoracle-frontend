@@ -3,7 +3,6 @@ import type { JSX } from "solid-js";
 import type { ProfileTab } from "../lib/profile-context";
 import type { EntityType } from "../lib/types";
 import ScoutingCard from "./ScoutingCard";
-import NarrativesCard from "./NarrativesCard";
 import TransfersCard from "./TransfersCard";
 import VibeCard from "./VibeCard";
 import { useProfileProducts } from "../lib/profile-products";
@@ -27,11 +26,6 @@ export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
         id: "scouting",
         label: "Scouting",
         body: () => <ScoutingCard />,
-    },
-    {
-        id: "narratives",
-        label: "Narratives",
-        body: () => <NarrativesCard />,
     },
     {
         id: "transfers",

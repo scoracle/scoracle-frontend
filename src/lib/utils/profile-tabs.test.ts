@@ -19,8 +19,8 @@ describe("deriveInitialTab", () => {
     expect(deriveInitialTab("compare")).toBe("scouting");
     expect(deriveInitialTab("leaderboard")).toBe("scouting");
     expect(deriveInitialTab("roster")).toBe("scouting");
-    // The News hub is The Journalist's card now.
-    expect(deriveInitialTab("news")).toBe("narratives");
+    // Old News links open the unified Vibe card.
+    expect(deriveInitialTab("news")).toBe("vibe");
     // Trajectory aliases ride to The Analyst.
     expect(deriveInitialTab("trends")).toBe("momentum");
     expect(deriveInitialTab("starline")).toBe("momentum"); // legacy misspelling
@@ -33,7 +33,7 @@ describe("deriveInitialTab", () => {
 
   it("maps every valid tab value through unchanged", () => {
     expect(deriveInitialTab("scouting")).toBe("scouting");
-    expect(deriveInitialTab("narratives")).toBe("narratives");
+    expect(deriveInitialTab("narratives")).toBe("vibe");
     expect(deriveInitialTab("transfers")).toBe("transfers");
     expect(deriveInitialTab("vibe")).toBe("vibe");
     expect(deriveInitialTab("momentum")).toBe("momentum");
@@ -54,10 +54,10 @@ describe("deriveInitialTab", () => {
     expect(deriveInitialTab("news", "TRANSFERS")).toBe("transfers"); // case-insensitive
     // The even older ?newsScope=transfers shape rides the same param slot.
     // Real time-window scope values never promote.
-    expect(deriveInitialTab("news", "last_week")).toBe("narratives");
+    expect(deriveInitialTab("news", "last_week")).toBe("vibe");
     // The facet rode the News hub only — other tabs ignore it.
     expect(deriveInitialTab("sigil", "transfers")).toBe("sigil");
     expect(deriveInitialTab(undefined, "transfers")).toBe("scouting");
-    expect(deriveInitialTab("news", undefined)).toBe("narratives");
+    expect(deriveInitialTab("news", undefined)).toBe("vibe");
   });
 });

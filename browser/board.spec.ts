@@ -30,12 +30,12 @@ for (const width of [1440, 390]) {
     }
     expect(calls).toHaveLength(6);
     await page.evaluate(() => {
-      history.pushState({ retained: true }, '', '/leaderboard?sport=NFL&board=news&unrelated=keep');
+      history.pushState({ retained: true }, '', '/leaderboard?sport=NFL&board=vibes&unrelated=keep');
       dispatchEvent(new PopStateEvent('popstate'));
     });
     await expect(page).toHaveTitle('NFL Narratives Leaderboard · Scoracle');
     await expect(page.getByRole('tab', { name: 'Narratives', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://scoracle.com/leaderboard?sport=NFL&board=news');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://scoracle.com/leaderboard?sport=NFL&board=vibes');
     await expect(page.locator('.nav-well-rail')).toHaveClass(/is-measured/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });

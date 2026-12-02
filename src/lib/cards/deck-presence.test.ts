@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasDeckContent, type ProfileResults } from './deck-presence';
 import type { ProfileTab } from '../../contexts/profile';
-const cards: ProfileTab[] = ['scouting', 'narratives', 'transfers', 'vibe', 'momentum', 'sigil'];
+const cards: ProfileTab[] = ['scouting', 'transfers', 'vibe', 'momentum', 'sigil'];
 describe('shared profile membership', () => {
   it('empty data deals no cards', () => {
     for (const card of cards) expect(hasDeckContent({}, 'default', card)).toBe(false);

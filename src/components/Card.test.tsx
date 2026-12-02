@@ -27,7 +27,7 @@ describe("Card's approved engraving", () => {
     expect(sky()?.closest("[aria-hidden=true]")).not.toBeNull();
   });
   it("uses the healthy middle for both busyness cards and preserves Scouting", () => {
-    for (const id of ["scouting", "narratives", "transfers", "vibe"] as const) {
+    for (const id of ["scouting", "transfers", "vibe"] as const) {
       const { container, unmount } = render(() => <Card id={id} score={() => 65}>Reading</Card>);
       expect(container.querySelectorAll(".card-sky")).toHaveLength(1);
       expect(container.querySelector(".card-sky")?.getAttribute("data-sky")).toBe("sun");

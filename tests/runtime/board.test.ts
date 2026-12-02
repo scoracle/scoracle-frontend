@@ -11,13 +11,13 @@ const endpoint = (query: string) => `/api/board?${boardQuery(source(query))}`;
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 test('board aliases, canonical URLs and effective keys retain endpoint-specific scopes', () => {
-  for (const [alias, board] of Object.entries({ composite: 'rating', scouting: 'rating', trending: 'momentum', narratives: 'news' })) assert.equal(source(`board=${alias}`).board(), board);
+  for (const [alias, board] of Object.entries({ composite: 'rating', scouting: 'rating', trending: 'momentum', narratives: 'vibes' })) assert.equal(source(`board=${alias}`).board(), board);
   assert.equal(source('sport=invalid').sport(), 'nba');
   assert.equal(source('sport=football&board=fantasy').board(), 'fantasy');
   assert.equal(source('teamId=2.5').teamId(), null);
   assert.equal(boardCanonical(source('sport=NFL&board=trending&type=team&teamId=8')), 'https://scoracle.com/leaderboard?sport=NFL&board=momentum&type=team');
   assert.equal(endpoint('board=transfers&type=team&season=2025&leagueId=1&teamId=8&positionGroup=F'), '/api/board?sport=nba&board=transfers&teamId=8');
-  assert.equal(endpoint('board=news&season=2025&rate=per_36&metric=rating'), endpoint('board=news'));
+  assert.equal(endpoint('board=vibes&season=2025&rate=per_36&metric=rating'), endpoint('board=vibes'));
   assert.equal(endpoint('board=fantasy&type=team'), endpoint('board=fantasy&type=player'));
   assert.equal(endpoint('board=rating&type=team&positionGroup=F&rate=per_36'), '/api/board?sport=nba&board=rating&type=team');
 });
@@ -28,14 +28,14 @@ test('board transport validates each key and preserves upstream contracts', () =
   assert.equal(path('sport=nfl&board=momentum&type=team&metric=rating&conference=AFC'), 'nfl/leaderboard/momentum?metric=rating&entity_type=team&limit=50&conference=AFC');
   assert.equal(path('sport=football&board=transfers&teamId=33'), 'football/leaderboard/transfers?limit=50&team_id=33');
   for (const extra of ['&url=https://evil.test', '&type=team', '&season=-1', '&season=1.1', '&season=9007199254740992', '&metric=bad', '&rate=bad', '&division=%00', '&leagueId=0']) assert.equal(path(`sport=nba&board=rating&type=player${extra}`), null);
-  for (const query of ['sport=nba&board=__proto__', 'sport=nba&board=transfers&type=player', 'sport=nba&board=news&type=player&season=2025', 'sport=NBA&board=rating&type=player']) assert.equal(path(query), null);
+  for (const query of ['sport=nba&board=__proto__', 'sport=nba&board=transfers&type=player', 'sport=nba&board=vibes&type=player&season=2025', 'sport=NBA&board=rating&type=player']) assert.equal(path(query), null);
 });
 
 test('active boards do not await warms; pending and completed keys reuse, retry is local, stale/disposed work cannot write', async () => {
   const calls: { url: string; signal: AbortSignal; resolve: (response: Response) => void }[] = [];
   globalThis.fetch = (url, options) => new Promise(resolve => calls.push({ url: String(url), signal: options!.signal!, resolve }));
   const { products, dispose } = createRoot(dispose => ({ products: createBoardProducts(), dispose }));
-  const rating = endpoint(''); const news = endpoint('board=news'); const scope = endpoint('teamId=8'); const next = endpoint('teamId=9');
+  const rating = endpoint(''); const news = endpoint('board=vibes'); const scope = endpoint('teamId=8'); const next = endpoint('teamId=9');
   try {
     assert.equal(calls.length, 0);
     products.select(rating, [rating, news]);

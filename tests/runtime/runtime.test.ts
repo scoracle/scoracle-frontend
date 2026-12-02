@@ -162,29 +162,29 @@ test('profile owners start independently and refetch only changed keys; cleared 
   const ctx = { season: () => { search(); return season(); }, vs: () => { search(); return vs(); } } as Parameters<typeof createProfileProducts>[1];
   const { products, dispose } = createRoot(dispose => ({ products: createProfileProducts({ sport: 'nba', type: 'player', id: '177' }, ctx), dispose }));
   try {
-    assert.equal(calls.length, 8);
-    assert.equal(new Set(calls.map(call => new URL(call.url, 'https://test').pathname)).size, 8);
+    assert.equal(calls.length, 7);
+    assert.equal(new Set(calls.map(call => new URL(call.url, 'https://test').pathname)).size, 7);
     calls.forEach(call => call.resolve(Response.json(null)));
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(products.settled(), true);
     setSearch('?tab=vibe&rate=per_36');
-    assert.equal(calls.length, 8, 'unrelated URL changes do not refetch');
+    assert.equal(calls.length, 7, 'unrelated URL changes do not refetch');
     setSeason(2025);
-    assert.equal(calls.length, 12);
-    assert.deepEqual(calls.slice(8).map(call => new URL(call.url, 'https://test').pathname), ['/api/scouting', '/api/report', '/api/momentum', '/api/summary']);
+    assert.equal(calls.length, 11);
+    assert.deepEqual(calls.slice(7).map(call => new URL(call.url, 'https://test').pathname), ['/api/scouting', '/api/report', '/api/momentum', '/api/summary']);
     setVs('237');
-    assert.equal(calls.length, 14);
-    assert.match(calls.slice(12).find(call => call.url.startsWith('/api/breakdown'))!.url, /id=237&season=2025/);
-    assert.doesNotMatch(calls.slice(12).find(call => call.url.startsWith('/api/identity'))!.url, /season/);
+    assert.equal(calls.length, 13);
+    assert.match(calls.slice(11).find(call => call.url.startsWith('/api/breakdown'))!.url, /id=237&season=2025/);
+    assert.doesNotMatch(calls.slice(11).find(call => call.url.startsWith('/api/identity'))!.url, /season/);
     setVs('124');
-    assert.equal(calls[12].signal.aborted, true);
+    assert.equal(calls[11].signal.aborted, true);
     setVs(null);
-    assert.equal(calls[14].signal.aborted, true);
-    calls.slice(8).forEach(call => call.resolve(Response.json({ rating: { rating_score: 10 } })));
+    assert.equal(calls[13].signal.aborted, true);
+    calls.slice(7).forEach(call => call.resolve(Response.json({ rating: { rating_score: 10 } })));
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(products.reads.comparisonStats(), null);
     assert.equal(products.reads.comparisonMeta(), null);
-    assert.equal(calls.length, 16);
+    assert.equal(calls.length, 15);
   } finally { dispose(); }
 });
 

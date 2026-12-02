@@ -37,7 +37,7 @@ export function vibePath(url: URL): string | null {
   return `${sport}/${type}/${id}/vibe`;
 }
 
-const profileEndpoints: Record<string, string> = { scouting: 'scouting', breakdown: 'breakdown', report: 'rating', news: 'news', transfers: 'transfers', vibe: 'vibe', momentum: 'momentum', summary: 'momentum/summary', sigil: 'sigil', identity: 'meta' };
+const profileEndpoints: Record<string, string> = { scouting: 'scouting', breakdown: 'breakdown', report: 'rating', transfers: 'transfers', vibe: 'vibe', momentum: 'momentum', summary: 'momentum/summary', sigil: 'sigil', identity: 'meta' };
 export function profileProductPath(url: URL, product: string): string | null {
   if (!Object.hasOwn(profileEndpoints, product)) return null;
   const params = new URLSearchParams(url.search);

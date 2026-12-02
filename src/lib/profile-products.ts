@@ -3,7 +3,6 @@ import type { ProfileContextValue } from './profile-context';
 import type { ResolvedMeta } from './data/entity-meta';
 import type { StatsResponse } from './data/stats';
 import type { RatingResponse } from './data/rating';
-import type { NewsResponse } from './data/news';
 import type { TransfersResponse } from './data/transfers';
 import type { VibeResponse } from './data/vibe';
 import type { MomentumResponse } from './data/momentum';
@@ -14,13 +13,13 @@ import { createProduct } from './product.ts';
 export function createProfileProducts(identity: { sport: string; type: string; id: string }, ctx?: ProfileContextValue, meta?: ResolvedMeta, section: 'profile' | 'breakdown' = 'profile') {
   const resources = {
     stats: createProduct<StatsResponse>(), report: createProduct<RatingResponse>(),
-    news: createProduct<NewsResponse>(), transfers: createProduct<TransfersResponse>(),
+    transfers: createProduct<TransfersResponse>(),
     vibe: createProduct<VibeResponse>(), momentum: createProduct<MomentumResponse>(),
     summary: createProduct<MomentumSummaryResponse>(), sigil: createProduct<SigilResponse>(),
     comparisonStats: createProduct<StatsResponse>(), comparisonMeta: createProduct<ResolvedMeta>(),
   };
   type Key = keyof typeof resources;
-  const primary: Key[] = section === 'breakdown' ? ['stats'] : ['stats', 'report', 'news', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
+  const primary: Key[] = section === 'breakdown' ? ['stats'] : ['stats', 'report', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
   const seasonal: Key[] = ['stats', 'report', 'momentum', 'summary', 'comparisonStats'];
   function load(key: Key) {
     const comparison = key === 'comparisonStats' || key === 'comparisonMeta';
@@ -43,7 +42,6 @@ export function createProfileProducts(identity: { sport: string; type: string; i
     meta: () => meta ?? null,
     stats: () => read('stats') as StatsResponse | null,
     report: () => read('report') as RatingResponse | null,
-    news: () => read('news') as NewsResponse | null,
     transfers: () => read('transfers') as TransfersResponse | null,
     vibe: () => read('vibe') as VibeResponse | null,
     momentum: () => read('momentum') as MomentumResponse | null,

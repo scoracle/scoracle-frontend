@@ -13,7 +13,7 @@ const DECK_IDS = Object.keys(TAROT_DECKS) as Array<keyof typeof TAROT_DECKS>;
 describe("TAROT_DECKS", () => {
   it("has a deck for every rendered card", () => {
     expect(DECK_IDS.sort()).toEqual(
-      ["momentum", "narratives", "scouting", "sigil", "transfers", "vibe"].sort(),
+      ["momentum", "scouting", "sigil", "transfers", "vibe"].sort(),
     );
   });
 
@@ -34,9 +34,9 @@ describe("TAROT_DECKS", () => {
     }
   });
 
-  it("no card is drawn by two characters (60 distinct cards)", () => {
+  it("no card is drawn by two characters (50 distinct cards)", () => {
     const names = DECK_IDS.flatMap((id) => TAROT_DECKS[id].map((c) => c.name));
-    expect(new Set(names).size).toBe(60);
+    expect(new Set(names).size).toBe(50);
   });
 
   it("the Oracle's majors all carry art slugs and subtexts", () => {
@@ -50,7 +50,6 @@ describe("TAROT_DECKS", () => {
   it("pip decks map suits per the locked assignment", () => {
     const suitOf = (deck: readonly TarotCard[]) => new Set(deck.map((c) => c.suit));
     expect(suitOf(TAROT_DECKS.scouting)).toEqual(new Set(["wands"]));
-    expect(suitOf(TAROT_DECKS.narratives)).toEqual(new Set(["swords"]));
     expect(suitOf(TAROT_DECKS.transfers)).toEqual(new Set(["pentacles"]));
     expect(suitOf(TAROT_DECKS.vibe)).toEqual(new Set(["cups"]));
     expect(suitOf(TAROT_DECKS.momentum)).toEqual(new Set(["court"]));
@@ -86,7 +85,6 @@ describe("drawCard", () => {
     expect(drawCard("sigil", 95)?.name).toBe("The World");
     expect(drawCard("sigil", 4)?.name).toBe("Death");
     expect(drawCard("sigil", 62)?.name).toBe("Strength");
-    expect(drawCard("narratives", 94)?.name).toBe("Ten of Swords");
     expect(drawCard("scouting", 2)?.name).toBe("Ace of Wands");
     expect(drawCard("momentum", 99)?.name).toBe("King of Wands");
   });
