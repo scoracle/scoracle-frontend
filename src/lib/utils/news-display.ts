@@ -1,12 +1,4 @@
-/**
- * news-display — client-safe display constants for the news surfaces.
- *
- * Pure data + pure functions (no component imports) so these can be shared
- * between the profile cards (NarrativesCard, TransferRow) and the standalone
- * /leaderboard boards without either re-declaring them. News lives on several
- * surfaces; the labels and source-attribution phrasing must read identically
- * on all of them.
- */
+/** Shared trajectory and attribution labels for transfer cards and leaderboards. */
 const TRAJECTORY_LABELS: Record<string, string> = {
     developing_story: "Developing story",
     heating_up: "Heating up",

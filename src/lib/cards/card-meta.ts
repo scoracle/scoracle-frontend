@@ -80,7 +80,7 @@ export function fantasySupported(sport: string): boolean {
 }
 
 /**
- * The six character decks mapped to their @scoracle/tokens deck-hue custom
+ * The five character decks mapped to their @scoracle/tokens deck-hue custom
  * properties. Shared by <Card> (the card's hue wash) and <Board> (the sheet's
  * tint) so the two artifacts tint identically from one source. Boards with no
  * character behind them (fantasy) pass no deck and print on plain stock.

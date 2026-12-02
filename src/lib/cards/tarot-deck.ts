@@ -1,5 +1,5 @@
 /**
- * tarot-deck — the deck SSOT: six character decks, ten cards each.
+ * tarot-deck — the deck SSOT: five character decks, ten cards each.
  *
  * Every character card carries a character-assigned score (displayed 0-99);
  * the score's decile draws one card from that character's own ten-card set

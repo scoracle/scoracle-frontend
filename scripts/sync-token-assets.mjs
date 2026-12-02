@@ -88,7 +88,7 @@ if (fs.existsSync(vibeArtDir)) {
 const deckArtDir = path.join(sourceRoot, "deck-art");
 if (fs.existsSync(deckArtDir)) {
   for (const file of fs.readdirSync(deckArtDir).sort()) {
-    if (file.endsWith(".svg")) {
+    if (file.endsWith(".svg") && file !== "motif-narratives.svg") {
       files.push([`deck-art/${file}`, `public/deck-art/${file}`]);
     }
   }

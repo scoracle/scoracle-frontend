@@ -7,7 +7,7 @@ const products = {
     season: 2025, rating: 5, rating_rank: 90, rating_score: 68,
     rating_breakdown: ['Scoring', 'Rebounding', 'Passing'].map(label => ({ label, z: 1, pct: 90, in_comp: true, in_spec: true, sign: 1, facet: 'all', value: 30 })),
   } },
-  report: null, transfers: null,
+  report: { commentary: { body: 'Fixed scouting report.', card_score: 68 } }, transfers: null,
   vibe: { current: { heat: 0, headline: 'Fixed zero reading', body: 'A deterministic arrival fixture.', generated_at: '2026-11-13T12:00:00Z' }, snapshots: [] },
   momentum: null, summary: { summary: { card_score: 47, card_score_source: 'estimated' }, scores: null },
   sigil: { current: { heat: 70, body: 'A deterministic final reading.' }, history: [] },
@@ -56,7 +56,7 @@ for (const requested of ['scouting', 'sigil']) {
     await expect(page.locator('.pw-ring-slot')).toHaveCount(4);
     await expect(chart).toBeVisible();
     expect(await chart.evaluate(el => el === (window as any).__earlyChart)).toBe(true);
-    expect(calls).toHaveLength(8);
+    expect(calls).toHaveLength(7);
     await expect(page.getByRole('tab', { name: 'Scouting', exact: true })).toHaveAttribute('aria-selected', 'true');
   });
 }

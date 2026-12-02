@@ -22,7 +22,7 @@ test('board error leaves the shell usable and retries only the failed owner', as
   await expect(page.getByRole('alert').first()).toBeVisible(); fail = false;
   await page.getByRole('button', { name: /try again/i }).first().click();
   await expect(page.locator('.board-row').first()).toBeVisible();
-  for (const name of ['Narratives', 'Vibe', 'Momentum', 'Sigil']) {
+  for (const name of ['Trades', 'Vibe', 'Momentum', 'Sigil']) {
     const tab = page.getByRole('tab', { name, exact: true }); await tab.click();
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('h1')).toHaveText(name);

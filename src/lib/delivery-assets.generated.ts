@@ -7,7 +7,6 @@ export const deliveryAssets = {
   "engraving-meta-celestial-compass": "/delivery/engraving-meta-celestial-compass-bc59dc05d41b.webp",
   "engraving-meta-star-atlas": "/delivery/engraving-meta-star-atlas-4ea1858432eb.webp",
   "engraving-momentum": "/delivery/engraving-momentum-831b22f27648.webp",
-  "engraving-narratives": "/delivery/engraving-narratives-83cb7f7980e1.webp",
   "engraving-profile-clouds": "/delivery/engraving-profile-clouds-62c434dd739e.webp",
   "engraving-profile-moon": "/delivery/engraving-profile-moon-97a3d83cde86.webp",
   "engraving-profile-sun": "/delivery/engraving-profile-sun-3e67c3f260cc.webp",

@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
 const aaron = '/profile/nba/player/177-aaron-gordon';
 
-test('identity shell hydrates eight eager products once; tabs never refetch', async ({ page }) => {
+test('identity shell hydrates seven eager products once; tabs never refetch', async ({ page }) => {
   const calls: string[] = [];
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url()); });
   const response = await page.goto(aaron, { waitUntil: 'domcontentloaded' });
   const html = await response!.text();
   expect(html).toContain('Aaron Gordon'); expect(html).not.toContain('scouting-card');
   await expect(page.getByRole('tab', { name: 'Scouting', exact: true })).toBeVisible();
-  expect(calls).toHaveLength(8); expect(new Set(calls).size).toBe(8);
+  expect(calls).toHaveLength(7); expect(new Set(calls).size).toBe(7);
   for (const tab of await page.getByRole('tab').all()) {
     await tab.click(); await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.reading-table-pane.active')).toHaveCount(1);
   }
-  expect(calls).toHaveLength(8);
+  expect(calls).toHaveLength(7);
 });
 
 test('Scouting keeps its basic reading; Breakdown owns rate, season, model, cohort and comparison', async ({ page }) => {
@@ -127,9 +127,9 @@ for (const [product, tab] of [['report', 'Scouting'], ['vibe', 'Vibe'], ['scouti
 test('retired reporting fields normalize without archive requests', async ({ page }) => {
   const paths: string[] = [];
   page.on('request', r => { if (r.url().includes('/api/')) paths.push(r.url()); });
-  await page.goto(aaron + '?week=2025-47&year=2025&newsScope=last_week&date=2025-11-20', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('tab', { name: 'Narratives', exact: true })).toBeVisible();
-  await expect.poll(() => paths.length).toBe(8);
+  await page.goto(aaron + '?tab=news&week=2025-47&year=2025&newsScope=last_week&date=2025-11-20', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('tab', { name: 'Vibe', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => paths.length).toBe(7);
   expect(paths.some(p => /[?&](year|week|date)=/.test(p))).toBe(false);
   await expect(page).not.toHaveURL(/[?&](week|year|newsScope|date)=/);
 });
@@ -193,10 +193,10 @@ test('render-error retry reloads only the affected card and recovers', async ({ 
   await page.goto(aaron + '?tab=vibe');
   const retry = page.getByRole('button', { name: 'Retry Vibe', exact: true });
   await expect(retry).toBeVisible();
-  expect(calls).toHaveLength(8);
+  expect(calls).toHaveLength(7);
   fixed = true;
   await retry.click();
   await expect(page.locator('.reading-table-pane.active')).toContainText('Recovered reading');
-  expect(calls).toHaveLength(9);
+  expect(calls).toHaveLength(8);
   expect(calls.at(-1)).toBe('/api/vibe');
 });

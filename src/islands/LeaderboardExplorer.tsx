@@ -271,7 +271,7 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     const data = createMemo(() => {
       const state = products.state();
       if (state.status !== 'success') return null;
-      return { kind: board(), rows: state.data.leaders ?? state.data.rumors ?? [], seasons: state.data.available_seasons ?? [], season: state.data.season ?? null };
+      return { kind: board(), rows: (board() === 'transfers' ? state.data.rumors : state.data.leaders) ?? [], seasons: state.data.available_seasons ?? [], season: state.data.season ?? null };
     });
 
     const fmtSub = (parts: Array<string | null | undefined>) => parts.filter(Boolean).join(" · ") || null;

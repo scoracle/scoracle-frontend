@@ -56,7 +56,7 @@ const TAB_ALIASES: Record<string, ProfileTab> = {
  * feeds the even older `?newsScope=transfers` shape through it): when an old
  * deep link lands on the News hub with the transfers or vibe facet selected,
  * it now lands on that character's real card. Facet promotion applies only when
- * the tab resolves to narratives — the facet rode the News hub, nowhere else.
+ * the original link requested the retired News hub.
  */
 export function deriveInitialTab(tabParam: string | undefined, newsViewParam?: string | undefined): ProfileTab {
     const raw = (tabParam ?? "").toLowerCase();
