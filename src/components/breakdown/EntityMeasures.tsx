@@ -6,6 +6,7 @@ import type { ProfilePathParts } from '../../lib/utils/profile-url';
 import { imageUrl } from '../../lib/utils/image-url';
 import type { ResolvedMeta } from '../../lib/data/entity-meta';
 import { ratingForMode, type StatsRating } from '../../lib/data/stats';
+import { fantasySupported } from '../../lib/cards/card-meta';
 import { breakdownMeasures, measurementRows } from '../../lib/data/breakdown-z-scores';
 import StatsTable from './StatsTable';
 import ButterflyChart from '../ButterflyChart';
@@ -89,7 +90,7 @@ function Measurements() {
         <Show when={seasons().length}>
           <Select ariaLabel="Season" value={String(season())} options={seasons().map(year => ({ value: String(year), label: String(year) }))} onChange={year => ctx.setSeason(Number(year))}/>
         </Show>
-        <Show when={ctx.type() === 'player' && rating()?.fantasy}>
+        <Show when={ctx.type() === 'player' && fantasySupported(ctx.sport()) && rating()?.fantasy}>
           <Select ariaLabel="Model" value={ctx.scoreModel()} options={[{ value: 'regular', label: 'Regular' }, { value: 'fantasy', label: 'Fantasy' }]} onChange={model => ctx.setScoreModel(model === 'fantasy' ? 'fantasy' : 'regular')}/>
         </Show>
         <Show when={rates().length}>

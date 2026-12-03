@@ -69,12 +69,12 @@ export function transferNoun(sport: string): string {
 
 /**
  * Sports with a box-score fantasy-points preset (backend migration 046 → NFL PPR +
- * NBA DraftKings; 057 → football FPL-style). The single source for the Regular |
+ * NBA DraftKings). The single source for the Regular |
  * Fantasy model selector (ReadingTable) and the leaderboard Fantasy board.
  * Each surface still data-gates on actual payload support.
  * Case-insensitive (callers pass "nba"/"FOOTBALL"/… in varying case).
  */
-const FANTASY_SPORTS = new Set(["nba", "nfl", "football"]);
+const FANTASY_SPORTS = new Set(["nba", "nfl"]);
 export function fantasySupported(sport: string): boolean {
   return FANTASY_SPORTS.has(sport.toLowerCase());
 }

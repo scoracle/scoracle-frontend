@@ -13,7 +13,8 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 test('board aliases, canonical URLs and effective keys retain endpoint-specific scopes', () => {
   for (const [alias, board] of Object.entries({ composite: 'rating', scouting: 'rating', trending: 'momentum', narratives: 'vibes' })) assert.equal(source(`board=${alias}`).board(), board);
   assert.equal(source('sport=invalid').sport(), 'nba');
-  assert.equal(source('sport=football&board=fantasy').board(), 'fantasy');
+  assert.equal(source('sport=football&board=fantasy').board(), 'rating');
+  assert.equal(boardPath(new URL('https://example.com/api/board?sport=football&board=fantasy&type=player')), null);
   assert.equal(source('teamId=2.5').teamId(), null);
   assert.equal(boardCanonical(source('sport=NFL&board=trending&type=team&teamId=8')), 'https://scoracle.com/leaderboard?sport=NFL&board=momentum&type=team');
   assert.equal(endpoint('board=transfers&type=team&season=2025&leagueId=1&teamId=8&positionGroup=F'), '/api/board?sport=nba&board=transfers&teamId=8');
