@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { deriveInitialTab } from "./profile-tabs";
 
 describe("deriveInitialTab", () => {
-  it("opens Scouting for undefined / empty / unknown values", () => {
-    expect(deriveInitialTab(undefined)).toBe("scouting");
-    expect(deriveInitialTab("")).toBe("scouting");
-    expect(deriveInitialTab("nonsense")).toBe("scouting");
+  it("opens Vibe for undefined / empty / unknown values", () => {
+    expect(deriveInitialTab(undefined)).toBe("vibe");
+    expect(deriveInitialTab("")).toBe("vibe");
+    expect(deriveInitialTab("nonsense")).toBe("vibe");
   });
 
   it("aliases retired / renamed tab ids forward (Characters six-card restructure)", () => {
@@ -57,7 +57,7 @@ describe("deriveInitialTab", () => {
     expect(deriveInitialTab("news", "last_week")).toBe("vibe");
     // The facet rode the News hub only — other tabs ignore it.
     expect(deriveInitialTab("sigil", "transfers")).toBe("sigil");
-    expect(deriveInitialTab(undefined, "transfers")).toBe("scouting");
+    expect(deriveInitialTab(undefined, "transfers")).toBe("vibe");
     expect(deriveInitialTab("news", undefined)).toBe("vibe");
   });
 });
