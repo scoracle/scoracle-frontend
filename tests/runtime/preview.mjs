@@ -5,7 +5,7 @@ for (const [path, status, location] of [
   ['/', 200], ['/about', 200], ['/about/', 307, '/about'],
   ['/contact', 301, '/about#contact'], ['/privacy', 301, '/about#privacy'], ['/terms', 301, '/about#terms'],
   ['/profile', 302, '/leaderboard'], ['/profile?sport=nba&type=player&id=177&tab=vibe', 301, '/profile/nba/player/177?tab=vibe'],
-  ['/missing', 404], ['/profile/nba/player/999999999-nope', 404], ['/api/home-movers?url=bad', 400],
+  ['/missing', 404], ['/profile/nba/player/999999999-nope', 404], ['/api/crystal-ball?url=bad', 400],
 ]) {
   const response = await fetch(new URL(path, origin), { redirect: 'manual' });
   assert.equal(response.status, status, path);
@@ -87,7 +87,7 @@ assert.ok(optionsBody.teams.length > 0 && optionsBody.positions.length > 0);
 console.log('Board shell, aliases, metadata, no-JS/crawler parity, endpoint validation and narrowed options verified.');
 
 const executions = await Promise.all([0, 1].map(async () => {
-  const response = await fetch(`${origin}/api/home-movers?url=invalid`);
+  const response = await fetch(`${origin}/api/crystal-ball?url=invalid`);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const id = response.headers.get('x-scoracle-request-id');
   assert.match(id ?? '', /^[0-9a-f-]{36}$/);

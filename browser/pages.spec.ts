@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('search is independent of movers and autofill errors retry locally', async ({ page }) => {
-  await page.route('**/api/home-movers', route => route.fulfill({ json: [] }));
+  await page.route('**/api/crystal-ball', route => route.fulfill({ json: { reporting_date: null, entities: [] } }));
   await page.route('**/api/autofill*', route => route.fulfill({ status: 503, body: 'unavailable' }));
   await page.goto('/');
   const input = page.locator('.home-search input');

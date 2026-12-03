@@ -1,30 +1,27 @@
 import type { JSX } from "solid-js";
 /**
- * CrystalBall — movers carousel.
+ * CrystalBall — daily Scout and Vibe carousel.
  *
- * Auto-cycling slide inside the crystal-ball image: the biggest vibe/rating
- * risers and fallers off the momentum boards — name and the
- * signed delta with a direction triangle (green up, red down, per the tier
- * palette). Art renders synchronously; live movers arrive after hydration.
+ * Shows the name and score of each daily high or low reading.
+ * Art renders synchronously; readings arrive after hydration.
  * The cycle starts on mount and advances every 5s.
- * With no movers (backend empty/offline) the ball simply holds its fog.
+ * With no readings (backend empty/offline) the ball simply holds its fog.
  *
  * The reading fades in place while mist moves independently inside the glass.
  * The content swaps between the exit and entry fades in CrystalBall.css.
  *
- * Each slide links to the mover's profile (the cycle pauses on hover/focus so
+ * Slides link to profiles when available (the cycle pauses on hover/focus so
  * the target holds still). The carousel does not publish to `$currentSport`;
  * home search resolves sport from the selected universal-search result.
  */
 import { createSignal, onMount, onCleanup, Show } from 'solid-js';
-import type { HomeMover } from '../lib/data/home-movers';
+import type { CrystalBallEntity } from '../lib/data/crystal-ball';
 import { profilePath } from '../lib/utils/profile-url';
 import './CrystalBall.css';
 // ─── Types ──────────────────────────────────────────────────────────────────
 interface CrystalBallProps {
     artwork?: JSX.Element;
-    /** Momentum movers to cycle. Sport-paired order from getHomeMovers. */
-    movers: HomeMover[];
+    entities: CrystalBallEntity[];
 }
 // ─── Constants ──────────────────────────────────────────────────────────────
 const CYCLE_INTERVAL = 5000;
@@ -32,8 +29,10 @@ const CYCLE_INTERVAL = 5000;
  *  in sync with the animation durations in CrystalBall.css. */
 const SWAP_HALF_MS = 450;
 const SWIPE_THRESHOLD = 50;
-function profileHref(mover: HomeMover): string {
-    return profilePath(mover.sport, mover.entity_type, mover.id, { name: mover.name });
+function profileHref(entity: CrystalBallEntity): string {
+    if (entity.entity_type === 'person')
+        return `/profile/${entity.sport}/person/${entity.entity_id}`;
+    return profilePath(entity.sport, entity.entity_type, entity.entity_id, { name: entity.name });
 }
 // ─── Component ──────────────────────────────────────────────────────────────
 export default function CrystalBall(props: CrystalBallProps) {
@@ -45,9 +44,9 @@ export default function CrystalBall(props: CrystalBallProps) {
     let touchStartX = 0;
     let touchStartY = 0;
     // ── Derived state ──────────────────────────────────────────────────────
-    function mover(): HomeMover | null {
-        const movers = props.movers;
-        return movers.length > 0 ? movers[currentIndex() % movers.length] : null;
+    function entity(): CrystalBallEntity | undefined {
+        const entities = props.entities;
+        return entities.length ? entities[currentIndex() % entities.length] : undefined;
     }
     // ── Auto-cycle ──────────────────────────────────────────────────────────
     function startCycle() {
@@ -63,10 +62,10 @@ export default function CrystalBall(props: CrystalBallProps) {
     }
     // ── Navigation ──────────────────────────────────────────────────────────
     function advance(dir: number) {
-        // Fade out, swap the mover while invisible, then fade in at the same position.
+        // Fade out, swap the reading while invisible, then fade in at the same position.
         // A second advance mid-swap just re-targets the pending swap. A single
         // (or empty) deck has nowhere to go — hold the slide instead of blinking.
-        const count = props.movers.length;
+        const count = props.entities.length;
         if (count < 2)
             return;
         window.clearTimeout(swapTimer);
@@ -119,7 +118,7 @@ export default function CrystalBall(props: CrystalBallProps) {
 
           <div class="crystal-selector">
           <div class="slide-stage">
-            <Show when={mover()}>
+            <Show when={entity()}>
               {(m) => (<div class="slide" classList={{
                     'is-entering': phase() === 'in',
                     'is-exiting': phase() === 'out',
@@ -130,13 +129,13 @@ export default function CrystalBall(props: CrystalBallProps) {
                     {/* Name and score only (Scott, 2026-09-07): no crest —
         the marks were a trademark exposure the ball doesn't
         need, and the mist is the picture now. */}
-                    <span class="mover-name">{m().name}</span>
-                    <span class="mover-delta" classList={{ 'is-up': m().delta > 0, 'is-down': m().delta < 0 }}>
+                    <span class="mover-name">{m().name ?? `${m().sport.toUpperCase()} ${m().entity_type}`}</span>
+                    <span class="mover-delta" classList={{ 'is-up': m().extreme === 'high', 'is-down': m().extreme === 'low' }}>
                       <svg class="mover-arrow" viewBox="0 0 10 10" aria-hidden="true">
-                        <path d={m().delta > 0 ? 'M5 1.5 9 8.5H1z' : 'M5 8.5 1 1.5h8z'}/>
+                        <path d={m().extreme === 'high' ? 'M5 1.5 9 8.5H1z' : 'M5 8.5 1 1.5h8z'}/>
                       </svg>
-                      {Math.round(Math.abs(m().delta))}
-                      <span class="mover-metric">{m().metric === 'vibe' ? 'Vibe' : 'Rating'}</span>
+                      {m().score}
+                      <span class="mover-metric">{m().score === m().scout_score ? 'Scout' : 'Vibe'}</span>
                     </span>
                   </a>
                 </div>)}

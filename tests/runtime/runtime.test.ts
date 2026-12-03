@@ -36,6 +36,18 @@ test('fixed origin and server credential; empty, upstream errors and malformed J
   assert.equal((await read()).status, 502);
 });
 
+test('crystal ball requests preserve the upstream order and bypass caching', async () => {
+  const payload = { reporting_date: '2026-12-03', entities: [{ entity_id: 9 }, { entity_id: 2 }] };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.scoracle.com/api/v1/crystal-ball');
+    assert.equal(options?.cache, 'no-store');
+    return Response.json(payload);
+  };
+  const response = await readProduct(new Request('https://scoracle.com/api/crystal-ball'), 'crystal-ball', {});
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await response.json(), payload);
+});
+
 test('only poisoned cache errors retry upstream', async () => {
   let calls = 0;
   globalThis.fetch = async (_url, options) => {

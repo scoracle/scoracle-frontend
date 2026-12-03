@@ -10,7 +10,10 @@ export async function readProduct(request: Request, path: string, bindings: { SC
   const url = `${origin}/api/v1/${path}`;
   const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
   try {
-    let response = await fetch(url, { headers, signal, redirect: 'manual', cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': -1 } } });
+    const caching = path === 'crystal-ball'
+      ? { cache: 'no-store' as const }
+      : { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': -1 } } };
+    let response = await fetch(url, { headers, signal, redirect: 'manual', ...caching });
     if (!response.ok && response.status !== 404 && ['HIT', 'STALE', 'UPDATING'].includes(response.headers.get('CF-Cache-Status') ?? '')) {
       await response.body?.cancel();
       response = await fetch(url, { headers, signal, redirect: 'manual', cache: 'no-store' });

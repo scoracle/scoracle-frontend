@@ -21,13 +21,14 @@ test('Astro identity details survive hydration while team and image behavior sta
   await expect(page.locator('.pw-crest-mono')).toHaveText('A');
 });
 
-test('Astro Home artwork shares the discovery layout with live movers and independent search', async ({ page }) => {
-  await page.route('**/api/home-movers', route => route.fulfill({ json: [
-    { id: 177, name: 'Fixed mover', sport: 'nba', entity_type: 'player', metric: 'rating', delta: 97.1 },
-  ] }));
+test('Astro Home artwork shares the discovery layout with a Crystal Ball reading and independent search', async ({ page }) => {
+  await page.route('**/api/crystal-ball', route => route.fulfill({ json: { reporting_date: '2026-12-02', entities: [
+    { entity_id: 12, name: 'Xabi Alonso', sport: 'football', entity_type: 'person', extreme: 'low', score: 0, vibe_score: 0, scout_score: null },
+  ] } }));
   await page.goto('/');
-  await expect(page.locator('.mover-name')).toHaveText('Fixed mover');
-  await expect(page.locator('.mover-delta')).toHaveText(/^97\s*Rating$/);
+  await expect(page.locator('.mover-name')).toHaveText('Xabi Alonso');
+  await expect(page.locator('.mover-delta')).toHaveText(/^0\s*Vibe$/);
+  await expect(page.locator('.mover-card')).toHaveAttribute('href', '/profile/football/person/12');
   await expect(page.locator('.home-search input')).toBeEnabled();
   const art = page.locator('astro-slot[name=artwork]');
   expect(await art.evaluate(el => getComputedStyle(el).display)).toBe('contents');

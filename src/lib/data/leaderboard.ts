@@ -116,4 +116,3 @@ export interface TrendingLeaderboardResponse {
     count: number;
     leaders: TrendingLeader[];
 }
-export type { HomeMover } from "./home-movers";
