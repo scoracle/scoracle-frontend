@@ -135,7 +135,8 @@ test('autofill allowlist validates query, sport, type, exclude_id and limit', as
   const url = (query: string) => new URL(`https://scoracle.com/api/autofill?${query}`);
   assert.equal(autofillPath(url('q=aaron+gordon')), 'autofill?q=aaron+gordon');
   assert.equal(autofillPath(url('q=jokic&sport=nba&type=player&exclude_id=177&limit=10')), 'autofill?q=jokic&sport=nba&type=player&exclude_id=177&limit=10');
-  for (const bad of ['q=a', 'q=aaron&sport=NBA', 'q=aaron&type=person', 'q=aaron&exclude_id=0', 'q=aaron&limit=100', 'q=aaron&q=two', 'q=aaron&url=https://evil.test']) {
+  assert.equal(autofillPath(url('q=xabi&type=person')), 'autofill?q=xabi&type=person');
+  for (const bad of ['q=a', 'q=aaron&sport=NBA', 'q=aaron&type=invalid', 'q=aaron&exclude_id=0', 'q=aaron&limit=100', 'q=aaron&q=two', 'q=aaron&url=https://evil.test']) {
     assert.equal(autofillPath(url(bad)), null);
   }
 });

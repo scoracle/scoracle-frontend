@@ -59,7 +59,7 @@ export function autofillPath(url: URL): string | null {
   const sport = params.get('sport');
   if (sport !== null && !['nba', 'nfl', 'football'].includes(sport)) return null;
   const type = params.get('type');
-  if (type !== null && !['player', 'team'].includes(type)) return null;
+  if (type !== null && !['player', 'team', 'person', 'league', 'competition', 'venue'].includes(type)) return null;
   const excludeId = params.get('exclude_id');
   if (excludeId !== null && (!/^[1-9]\d*$/.test(excludeId) || !Number.isSafeInteger(Number(excludeId)))) return null;
   const limit = params.get('limit');

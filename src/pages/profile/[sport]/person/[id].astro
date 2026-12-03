@@ -1,0 +1,16 @@
+---
+import { env } from 'cloudflare:workers';
+import SiteLayout from '../../../../layouts/SiteLayout.astro';
+import { isProfileSport } from '../../../../lib/utils/profile-url';
+import { readProduct } from '../../../../lib/product.server';
+
+const {sport, id} = Astro.params;
+if (!sport || !isProfileSport(sport) || !id || !/^[1-9]\d*$/.test(id)) return Astro.rewrite('/404');
+const response = await readProduct(Astro.request, `${sport.toLowerCase()}/person/${id}/meta`, env);
+if (!response.ok) return new Response('Identity unavailable', { status: 503 });
+const person = await response.json() as {name: string; position?: string; team?: {name: string}} | null;
+if (!person) return Astro.rewrite('/404');
+---
+<SiteLayout title={`${person.name} · Scoracle`} description={`Sports directory entry for ${person.name}.`}>
+  <article><h1>{person.name}</h1><p>{[person.position, person.team?.name].filter(Boolean).join(' · ')}</p></article>
+</SiteLayout>

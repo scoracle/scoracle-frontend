@@ -22,12 +22,14 @@ describe('home data shared between runtimes', () => {
     const entities = parseEntities([
       { entity_id: 1, name: 'Estêvão Silva', type: 'player', sport: 'football', position: 'M' },
       { id: 2, name: 'Celtics', type: 'team', sport: 'nba' },
+      { id: 12, name: 'Xabi Alonso', type: 'person', sport: 'football', position: 'coach' },
+      { id: 'Q42', name: 'Verified venue', type: 'venue', sport: 'football' },
       { id: 3, name: '', type: 'player' },
       { id: null, name: 'Missing Id', type: 'player', sport: 'nba' },
       { name: 'Undefined Id', type: 'player', sport: 'nba' },
       { id: '0', name: 'Zero Id', type: 'player', sport: 'nba' },
     ]);
-    expect(entities.map(({ id, name }) => [id, name])).toEqual([['1', 'Estêvão Silva'], ['2', 'Celtics']]);
+    expect(entities.map(({ id, name }) => [id, name])).toEqual([['1', 'Estêvão Silva'], ['2', 'Celtics'], ['12','Xabi Alonso'], ['Q42','Verified venue']]);
     expect(entities[0].positionGroup).toBe('midfielder');
   });
 });

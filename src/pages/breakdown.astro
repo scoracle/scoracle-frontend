@@ -13,7 +13,7 @@ const q = Astro.url.searchParams.get('q')?.trim() ?? '';
 const path = q && autofillPath(new URL(`/?${new URLSearchParams({ q })}`, Astro.url));
 const reply = path ? await readProduct(Astro.request, path, env) : null;
 const data = reply?.ok ? await reply.json() : null;
-const results = parseEntities(data && typeof data === 'object' && 'results' in data && Array.isArray(data.results) ? data.results : []);
+const results = parseEntities(data && typeof data === 'object' && 'results' in data && Array.isArray(data.results) ? data.results : [], undefined, true);
 ---
 <SiteLayout title="Breakdown · Scoracle" description="Explore player and team statistics by season and peer group.">
   <Explorer><Board title="Breakdown" titleAsHeading ariaLabel="Statistics">

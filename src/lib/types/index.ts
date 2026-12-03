@@ -48,10 +48,12 @@ export function getSportDisplay(sportId: string): string {
 }
 
 // Display fields for entity search and selection.
+export const searchEntityTypes = ['player', 'team', 'person', 'league', 'competition', 'venue'] as const;
 export interface AutocompleteEntity {
   id: string;
   name: string;
-  type: 'player' | 'team';
+  type: typeof searchEntityTypes[number];
+  wikidata?: string;
   team?: string;
   position?: string;        // Raw position from API (e.g., 'PG', 'SF', 'GK')
   positionGroup?: string;   // Normalized group (e.g., 'Guard', 'Forward', 'Goalkeeper')
@@ -122,4 +124,3 @@ export interface TeamMeta {
   primary_color?: string | null;
   secondary_color?: string | null;
 }
-

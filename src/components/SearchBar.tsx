@@ -29,11 +29,15 @@ export default function SearchBar(props: SearchBarProps) {
   const suggestions = createMemo(() => {
     if (!canSearch()) return [];
     const state = directory.state();
-    return state.status === 'success' ? parseEntities(state.data?.results ?? [], props.sport) : [];
+    return state.status === 'success' ? parseEntities(state.data?.results ?? [], props.sport, !!props.onPick || props.section === 'breakdown') : [];
   });
   const placeholder = () => props.placeholder ?? (props.storyNames?.length ? `Whose story? Try ${props.storyNames[nameIndex() % props.storyNames.length]}` : 'Whose story?');
-  const href = (entity: AutocompleteEntity) => profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id,
-    { name: entity.name, section: props.section });
+  const href = (entity: AutocompleteEntity) => {
+    if (entity.wikidata && (entity.id.startsWith('Q') || ['league','competition','venue'].includes(entity.type)))
+      return `https://www.wikidata.org/wiki/${entity.wikidata}`;
+    if (entity.type === 'person') return `/profile/${entity.sport}/person/${entity.id}`;
+    return profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id, { name: entity.name, section: props.section });
+  };
   let input!: HTMLInputElement;
   let anchor!: HTMLDivElement;
   let dropdown!: HTMLDivElement;
@@ -89,6 +93,7 @@ export default function SearchBar(props: SearchBarProps) {
       dropdown.scrollTop = item.offsetTop + item.offsetHeight - dropdown.clientHeight;
   });
   function detail(entity: AutocompleteEntity): string {
+    if (entity.type === 'person') return [entity.position, entity.team].filter(Boolean).join(' - ');
     if (entity.type !== 'player') return entity.conference || entity.league?.name || '';
     const raw = entity.positionGroup || entity.position;
     const position = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : '';
@@ -127,7 +132,7 @@ export default function SearchBar(props: SearchBarProps) {
     <form action={props.section === 'breakdown' ? '/breakdown' : undefined} method="get" class="search-bar-form" onSubmit={event => event.preventDefault()}>
       <Icon name="search" class="search-bar-icon" size={22} />
       <input ref={input} value={query()} type="text" name={props.section === 'breakdown' ? 'q' : undefined} maxlength={80}
-        role={mounted() ? 'combobox' : undefined} aria-label="Search players and teams"
+        role={mounted() ? 'combobox' : undefined} aria-label={props.section === 'breakdown' || props.onPick ? 'Search players and teams' : 'Search sports entities'}
         aria-autocomplete={mounted() ? 'list' : undefined} aria-expanded={mounted() ? open() : undefined} aria-controls={open() && directory.state().status === 'success' ? 'home-search-results' : undefined}
         aria-activedescendant={open() && selected() >= 0 ? `home-search-${selected()}` : undefined}
         disabled={props.section !== 'breakdown' && !mounted()} aria-busy={open() && directory.state().status === 'pending'} placeholder={placeholder()}
@@ -148,7 +153,7 @@ export default function SearchBar(props: SearchBarProps) {
               onClick={event => { if (props.onPick) { event.preventDefault(); pick(entity); } }}
               class="search-suggestion-item" classList={{ selected: selected() === index() }}>
               <div class="search-suggestion-info"><div class="search-suggestion-name">{entity.name}</div><div class="search-suggestion-meta">{detail(entity)}</div></div>
-              <span class="search-suggestion-sport">{getSportDisplay(entity.sport || 'nba')} {entity.type === 'player' ? 'Player' : 'Team'}</span>
+              <span class="search-suggestion-sport">{getSportDisplay(entity.sport || 'nba')} {entity.type[0].toUpperCase() + entity.type.slice(1)}</span>
             </a>
           }</For>
         </Show>

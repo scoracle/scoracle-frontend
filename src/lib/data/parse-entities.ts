@@ -1,14 +1,19 @@
-import type { AutocompleteEntity } from "../types";
+import { searchEntityTypes, type AutocompleteEntity } from "../types";
 import { getPositionGroup } from "../utils/position-groups";
 export function parseEntities(
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-entities: readonly any[], fallbackSport?: string): AutocompleteEntity[] {
+entities: readonly any[], fallbackSport?: string, profilesOnly = false): AutocompleteEntity[] {
     const items: AutocompleteEntity[] = [];
     for (const entity of entities) {
         const itemSport = String(entity.sport ?? fallbackSport ?? "").toLowerCase();
         const type = entity.type;
         const id = String(entity.entity_id ?? entity.id ?? "");
-        if (!['player', 'team'].includes(type) || !/^[1-9]\d*$/.test(id) || !entity.name?.trim()) continue;
+        const numeric = /^[1-9]\d*$/.test(id);
+        const profile = numeric && ['player', 'team'].includes(type);
+        const wikidata = /^Q[1-9]\d*$/.test(id) ? id : entity.wikidata;
+        const catalog = /^Q[1-9]\d*$/.test(wikidata) && (numeric || id === wikidata);
+        if (!searchEntityTypes.includes(type) || !entity.name?.trim()) continue;
+        if (!profile && (profilesOnly || !(catalog || (numeric && type === 'person')))) continue;
         const rawPosition = entity.position || entity.meta?.position;
         const positionGroup = type === "player" && itemSport
             ? getPositionGroup(itemSport, rawPosition)
@@ -17,6 +22,7 @@ entities: readonly any[], fallbackSport?: string): AutocompleteEntity[] {
             id,
             name: entity.name,
             type,
+            wikidata: catalog ? wikidata : undefined,
             team: entity.team ?? entity.meta?.team ?? entity.meta?.abbreviation,
             position: rawPosition,
             positionGroup,
