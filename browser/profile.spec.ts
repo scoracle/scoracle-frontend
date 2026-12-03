@@ -42,7 +42,7 @@ test('Scouting keeps its basic reading; Breakdown owns rate, season, model, coho
     return route.fulfill({ json: { results: [{ id: 66, sport: 'nba', type: 'player', name: 'Test Centre' }] } });
   });
   await page.route('**/api/identity?*', route => route.fulfill({ json: { name: 'Test Centre', subtitle: 'Test Team', details: [{ label: 'Age', value: '28' }] } }));
-  await page.goto(aaron, { waitUntil: 'domcontentloaded' });
+  await page.goto(aaron + '?tab=scouting', { waitUntil: 'domcontentloaded' });
   const face = page.locator('.reading-table-pane.active .pane-face');
   await expect(face.locator('.pizza-chart-svg')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Compare:/ })).toHaveCount(0);

@@ -19,7 +19,7 @@ for (const key of ['season', 'rate', 'model', 'scope', 'vs']) {
   const value = Astro.url.searchParams.get(key);
   if (value) conditions.set(key, value);
 }
-if (conditions.size && deriveInitialTab(Astro.url.searchParams.get('tab') ?? undefined) === 'scouting') {
+if (conditions.size && deriveInitialTab(Astro.url.searchParams.get('tab') || 'scouting') === 'scouting') {
   return Astro.redirect(`${Astro.url.pathname.replace('/profile/', '/breakdown/')}?${conditions}`, 302);
 }
 const metaResponse = await readProduct(Astro.request, `${parts.sport}/${parts.type}/${parts.id}/meta`, env);

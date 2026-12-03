@@ -23,6 +23,11 @@ export interface CardDef {
 }
 export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
     {
+        id: "vibe",
+        label: "Vibe",
+        body: () => <VibeReading />,
+    },
+    {
         id: "scouting",
         label: "Scouting",
         body: () => <ScoutingCard />,
@@ -31,11 +36,6 @@ export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
         id: "transfers",
         label: "Transfers",
         body: () => <TransfersCard />,
-    },
-    {
-        id: "vibe",
-        label: "Vibe",
-        body: () => <VibeReading />,
     },
     {
         // One face (2026-09-06): hook → sparklines → verdict, always. The View

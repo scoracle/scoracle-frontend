@@ -5,6 +5,7 @@ for (const [path, status, location] of [
   ['/', 200], ['/about', 200], ['/about/', 307, '/about'],
   ['/contact', 301, '/about#contact'], ['/privacy', 301, '/about#privacy'], ['/terms', 301, '/about#terms'],
   ['/profile', 302, '/leaderboard'], ['/profile?sport=nba&type=player&id=177&tab=vibe', 301, '/profile/nba/player/177?tab=vibe'],
+  ['/profile/nba/player/177?season=2025', 302, '/breakdown/nba/player/177?season=2025'],
   ['/missing', 404], ['/profile/nba/player/999999999-nope', 404], ['/api/home-movers?url=bad', 400],
 ]) {
   const response = await fetch(new URL(path, origin), { redirect: 'manual' });
@@ -22,9 +23,9 @@ for (const [path, status, location] of [
 console.log(JSON.stringify(results, null, 2));
 
 for (const [path, name, tab] of [
-  ['/profile/nba/player/177-stale?tab=vibe&season=2025', 'Aaron Gordon', 'vibe'],
-  ['/profile/nba/team/8?tab=profile', 'Denver Nuggets', null],
-  ['/profile/nba/player/177?tab=news&newsView=vibe', 'Aaron Gordon', 'vibe'],
+  ['/profile/nba/player/177-stale?tab=vibe&season=2025', 'Aaron Gordon', null],
+  ['/profile/nba/team/8?tab=profile', 'Denver Nuggets', 'scouting'],
+  ['/profile/nba/player/177?tab=news&newsView=vibe', 'Aaron Gordon', null],
   ['/profile/nba/player/177?tab=invalid', 'Aaron Gordon', null],
 ]) {
   const response = await fetch(`${origin}${path}`);
