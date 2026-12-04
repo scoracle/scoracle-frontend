@@ -7,19 +7,21 @@
  * generated from fields, so it scales to thousands of entities with zero
  * manual writing. It must stay human-visible (hidden text = cloaking).
  */
-import { SPORTS, type EntityType, type PlayerMeta, type TeamMeta } from "../types";
+import { SPORTS, type EntityMetadata, type ProfileEntityType, type PlayerMeta, type TeamMeta } from "../types";
 function sportDisplay(sport: string): string {
     return SPORTS.find((s) => s.idLower === sport.toLowerCase())?.display ?? sport;
 }
 export interface BlurbInput {
     name: string;
-    type: EntityType;
+    type: ProfileEntityType;
     sport: string;
-    raw: PlayerMeta | TeamMeta;
+    raw: EntityMetadata;
 }
 export function buildEntityBlurb(input: BlurbInput): string {
     const sport = sportDisplay(input.sport);
     const name = input.name;
+    if (input.type === "person")
+        return `Follow ${name} on Scoracle for ${sport} Vibe readings and transfer news.`;
     if (input.type === "team") {
         const t = input.raw as TeamMeta;
         const league = t.league?.name;

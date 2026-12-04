@@ -25,12 +25,14 @@ export default function EntityMeta(props: { identity: ResolvedMeta; sport: strin
   onMount(() => { if (image?.complete && image.naturalWidth === 0) setFailed(true); });
   return <CardVessel class="meta-widget" classList={{ 'card-turn-in': !!props.revealing }} title={props.identity.name} aria-label="Entity">
     <div class="pw-body"><div class="pw-content">
-      <div class="pw-meta-head" aria-label={rating() == null ? "Rating not yet read" : `Rating ${rating()}`}><Show when={rating() != null} fallback={<span class="pw-meta-head-value pw-score-unclear">—</span>}><span class="pw-meta-head-value" style={{ color: props.type === "team" ? tierColor(rating()!) : tierColorScore(rating()!) }}>{rating()}</span></Show></div>
+      <Show when={props.type !== 'person'}>
+        <div class="pw-meta-head" aria-label={rating() == null ? "Rating not yet read" : `Rating ${rating()}`}><Show when={rating() != null} fallback={<span class="pw-meta-head-value pw-score-unclear">—</span>}><span class="pw-meta-head-value" style={{ color: props.type === "team" ? tierColor(rating()!) : tierColorScore(rating()!) }}>{rating()}</span></Show></div>
+      </Show>
       <Show when={team()} fallback={<p class="card-eyebrow pw-subtitle">{props.identity.subtitle}</p>}>
         {value => <p class="card-eyebrow pw-subtitle"><a class="pw-subtitle-link" href={teamHref(props.sport, value().id, value().name)}>{value().name}</a></p>}
       </Show>
       <div class="pw-ring">
-        <div class="pw-ring-crest" classList={{ 'pw-ring-headshot': props.type === 'player' && !!props.identity.photoUrl && logo() === props.identity.photoUrl }}>
+        <div class="pw-ring-crest" classList={{ 'pw-ring-headshot': !!props.identity.photoUrl && logo() === props.identity.photoUrl }}>
           <Show when={logo() && !failed()} fallback={<span class="pw-crest-mono" aria-hidden="true">{props.identity.name.charAt(0)}</span>}>
             <img ref={image} src={imageUrl(logo(), 384)} alt={props.identity.name} loading="eager" fetchpriority="high" onError={() => setFailed(true)} />
           </Show>

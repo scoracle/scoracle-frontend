@@ -52,7 +52,7 @@ function observeProfileArrival(products) {
       // A rendering opportunity, explicitly not a measured paint timestamp.
       requestAnimationFrame(() => { result.marks[`${key}Frame`] = performance.now(); });
     };
-    mark('productDOM', document.querySelector('.reading-table-pane.active .pizza-chart-svg, .reading-table-pane.active .vibe-card'));
+    mark('productDOM', document.querySelector('.reading-table-pane.active .pizza-chart-svg, .reading-table-pane.active .vibe-feed-card'));
     mark('deckDOM', document.querySelector('[role=tablist][aria-label="Profile section"] [role=tab]'));
   };
   new MutationObserver(check).observe(document, { subtree: true, childList: true, attributes: true });

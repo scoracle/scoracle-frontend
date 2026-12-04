@@ -1,4 +1,4 @@
-import type { NewsTimeScope, NewsTrajectory, NewsTrajectoryComponents } from "./news";
+import type { ArticleSource, NewsTimeScope, NewsTrajectory, NewsTrajectoryComponents } from "./news";
 export interface TransferHeatComponents {
     distinct_sources?: number;
     recent_3d?: number;
@@ -13,6 +13,7 @@ export interface TransferRumor {
     /** Counterparty id — links to that entity's profile. */
     id: number;
     name: string;
+    subject_type?: 'player' | 'person' | null;
     image: string | null;
     /** 0-100 deterministic heat. */
     heat: number;
@@ -36,6 +37,13 @@ export interface TransferRumor {
     rank: number;
 }
 export interface TransfersResponse {
+    sources?: (ArticleSource & { entities?: unknown[] })[];
+    linked_entities?: {
+        id: number;
+        type: "team" | "person" | "player";
+        name: string;
+        sources: ArticleSource[];
+    }[];
     page: "transfers";
     sport: string;
     entity_type: string;

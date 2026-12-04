@@ -1,5 +1,8 @@
+import type { ArticleSource } from "./news";
+
 /** One coherent published reading; a missing score does not hide its prose. */
 export interface VibeCurrent {
+    sources?: ArticleSource[] | null;
     id: number;
     heat: number | null;
     headline: string;

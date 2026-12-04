@@ -12,7 +12,22 @@
  */
 
 // Entity Types
-export type EntityType = 'player' | 'team';
+export const profileEntityTypes = ['player', 'team', 'person'] as const;
+export const searchEntityTypes = [...profileEntityTypes, 'league', 'competition', 'venue'] as const;
+export type ProfileEntityType = typeof profileEntityTypes[number];
+export type EntityType = typeof searchEntityTypes[number];
+
+export function isProfileEntityType(type: unknown): type is ProfileEntityType {
+  return profileEntityTypes.some(value => value === type);
+}
+
+export function isEntityType(type: unknown): type is EntityType {
+  return searchEntityTypes.some(value => value === type);
+}
+
+export function isStatEntityType(type: unknown): type is 'player' | 'team' {
+  return type === 'player' || type === 'team';
+}
 export type SportId = 'NBA' | 'NFL' | 'FOOTBALL';
 
 // Sport Configuration - SINGLE SOURCE OF TRUTH
@@ -48,11 +63,10 @@ export function getSportDisplay(sportId: string): string {
 }
 
 // Display fields for entity search and selection.
-export const searchEntityTypes = ['player', 'team', 'person', 'league', 'competition', 'venue'] as const;
 export interface AutocompleteEntity {
   id: string;
   name: string;
-  type: typeof searchEntityTypes[number];
+  type: EntityType;
   wikidata?: string;
   team?: string;
   position?: string;        // Raw position from API (e.g., 'PG', 'SF', 'GK')
@@ -124,3 +138,13 @@ export interface TeamMeta {
   primary_color?: string | null;
   secondary_color?: string | null;
 }
+
+export interface PersonMeta {
+  id: number;
+  name: string;
+  position?: string;
+  image?: string | null;
+  team?: TeamReference | null;
+}
+
+export type EntityMetadata = PlayerMeta | TeamMeta | PersonMeta;

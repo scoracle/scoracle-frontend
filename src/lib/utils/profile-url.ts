@@ -12,7 +12,7 @@
  * Secondary profile state (tab, season, scope, …) stays in query params —
  * only entity identity lives in the path.
  */
-import { SPORTS, type EntityType } from "../types";
+import { SPORTS, isProfileEntityType, isStatEntityType, type ProfileEntityType } from "../types/index.ts";
 /** Lowercase, diacritic-free, dash-joined slug of a display name. */
 export function slugifyName(name: string | null | undefined): string {
     if (!name)
@@ -39,31 +39,31 @@ export function parseEntityIdParam(param: string | undefined): string | null {
     return match ? match[1] : null;
 }
 /** Build a profile path. Pass `name` when available for the SEO slug. */
-export function profilePath(sport: string, type: string, id: string | number, opts?: {
+export function profilePath(sport: string, type: ProfileEntityType, id: string | number, opts?: {
     name?: string | null;
     tab?: string;
     section?: 'profile' | 'breakdown';
 }): string {
-    const entityType: EntityType = type === "team" ? "team" : "player";
     const slug = slugifyName(opts?.name);
     const idSegment = slug ? `${id}-${slug}` : String(id);
-    const base = `/${opts?.section ?? 'profile'}/${sport.toLowerCase()}/${entityType}/${idSegment}`;
+    const base = `/${opts?.section ?? 'profile'}/${sport.toLowerCase()}/${type}/${idSegment}`;
     return opts?.tab ? `${base}?tab=${opts.tab}` : base;
 }
 export interface ProfilePathParts {
     sport: string;
-    type: EntityType;
+    type: ProfileEntityType;
     id: string;
 }
 /** Parse a pathname into profile parts, or null when it isn't an entity
  *  profile path (wrong shape, unknown sport, or no numeric id). */
 export function parseProfilePath(pathname: string, section: 'profile' | 'breakdown' = 'profile'): ProfilePathParts | null {
-    const match = /^\/(?:profile|breakdown)\/([^/]+)\/(player|team)\/([^/]+)\/?$/.exec(pathname);
+    const match = /^\/(?:profile|breakdown)\/([^/]+)\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
     if (!match || !pathname.startsWith(`/${section}/`))
         return null;
     const sport = match[1].toLowerCase();
+    const type = match[2];
     const id = parseEntityIdParam(match[3]);
-    if (!isProfileSport(sport) || !id)
+    if (!isProfileSport(sport) || !id || !isProfileEntityType(type) || (section === 'breakdown' && !isStatEntityType(type)))
         return null;
-    return { sport, type: match[2] as EntityType, id };
+    return { sport, type, id };
 }

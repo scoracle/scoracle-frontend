@@ -15,7 +15,8 @@ export default function ProfileExperience(props: ProfilePathParts & { identity: 
   const products = createProfileProducts(props, ctx, props.identity);
   const design = import.meta.env.DEV && new URLSearchParams(props.initialSearch).get('cardBack');
   const preview = design === 'celestial';
-  const arrival = createArrival(() => !preview && products.resources.stats.state().status !== 'pending');
+  const identityPending = () => products.resources[props.type === 'person' ? 'vibe' : 'stats'].state().status === 'pending';
+  const arrival = createArrival(() => !preview && !identityPending());
   createEffect(() => {
     const tab = ctx.activeTab();
     const canonical = `https://scoracle.com${profilePath(props.sport, props.type, props.id, { name: props.identity.name, tab: tab === DEFAULT_TAB ? undefined : tab })}`;
@@ -24,7 +25,7 @@ export default function ProfileExperience(props: ProfilePathParts & { identity: 
   });
   return <ProfileContext.Provider value={ctx}><ProfileProductsContext.Provider value={products}>
     <ReadingTable preview={preview} loading={props.loading}>
-      <Show when={preview || arrival() === 'waiting' || arrival() === 'closing' || products.resources.stats.state().status === 'pending'}>
+      <Show when={preview || arrival() === 'waiting' || arrival() === 'closing' || identityPending()}>
         <LoadingCard label="Identity" class={`meta-widget profile-meta-back${arrival() === 'closing' ? ' card-turn-out' : ''}`} />
       </Show>
       <EntityMeta identity={props.identity} sport={props.sport} type={props.type} details={props.details} revealing={arrival() === 'opening'} />

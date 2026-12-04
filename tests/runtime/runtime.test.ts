@@ -10,6 +10,8 @@ afterEach(() => { globalThis.fetch = originalFetch; });
 test('transport allowlist rejects extra, duplicate and malformed parameters', () => {
   const url = (query: string) => new URL(`https://scoracle.com/api/vibe?${query}`);
   assert.equal(vibePath(url('sport=nba&type=player&id=177')), 'nba/player/177/vibe');
+  assert.equal(vibePath(url('sport=football&type=person&id=12')), 'football/person/12/vibe');
+  assert.equal(vibePath(url('sport=football&type=venue&id=12')), null);
   for (const query of ['sport=NBA&type=player&id=177', 'sport=nba&type=player&id=-1', 'sport=nba&type=player&id=1&id=2', 'sport=nba&type=player&id=1&url=https://evil.test', 'sport=nba&type=player&id=9007199254740992']) assert.equal(vibePath(url(query)), null);
 });
 
@@ -162,6 +164,13 @@ test('profile endpoint keys preserve season policy and reject arbitrary targets'
   }
   for (const key of ['news', 'transfers', 'vibe', 'sigil', 'identity']) assert.equal(profileProductPath(url('&season=2025'), key), null);
   for (const key of ['__proto__', 'constructor', 'https://evil.test', '../../astro/stats']) assert.equal(profileProductPath(url(), key), null);
+  const person = new URL('https://scoracle.com/api/identity?sport=football&type=person&id=12');
+  for (const [key, endpoint] of Object.entries({ identity: 'meta', transfers: 'transfers', vibe: 'vibe' })) {
+    assert.equal(profileProductPath(person, key), `football/person/12/${endpoint}`);
+  }
+  for (const key of ['scouting', 'breakdown', 'report', 'momentum', 'summary', 'sigil']) {
+    assert.equal(profileProductPath(person, key), null);
+  }
 });
 
 test('profile owners start independently and refetch only changed keys; cleared comparison rejects late writes', async () => {

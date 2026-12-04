@@ -7,6 +7,7 @@ import BreakdownSearch from '../components/breakdown/BreakdownSearch';
 import { autofillPath, readProduct } from '../lib/product.server';
 import { parseEntities } from '../lib/data/parse-entities';
 import { profilePath } from '../lib/utils/profile-url';
+import { isStatEntityType } from '../lib/types';
 
 // Native form fallback for browsers without autocomplete.
 const q = Astro.url.searchParams.get('q')?.trim() ?? '';
@@ -19,7 +20,7 @@ const results = parseEntities(data && typeof data === 'object' && 'results' in d
   <Explorer><Board title="Breakdown" titleAsHeading ariaLabel="Statistics">
     <div class="lookup">
       <BreakdownSearch hasQuery={!!q} client:load />
-      {q && (results.length ? <ul aria-label="Matching players and teams">{results.map(entity =>
+      {q && (results.length ? <ul aria-label="Matching players and teams">{results.map(entity => isStatEntityType(entity.type) &&
         <li><a href={profilePath(entity.sport!, entity.type, entity.id, { section: 'breakdown', name: entity.name })}>
           {entity.name} · {entity.sport?.toUpperCase()} {entity.type}
         </a></li>)}</ul>

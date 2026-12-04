@@ -1,6 +1,7 @@
 import type { NewsTimeScope, NewsTrajectory, NewsTrajectoryComponents } from "./news";
+import type { ProfileEntityType } from "../types";
 export interface LeaderboardEntry {
-    entity_type: string;
+    entity_type: ProfileEntityType;
     id: number;
     name: string;
     image: string | null;
@@ -39,7 +40,7 @@ export interface LeaderboardResponse {
     leaders: LeaderboardEntry[];
 }
 export interface BoardEntry {
-    entity_type: string;
+    entity_type: ProfileEntityType;
     id: number;
     name: string;
     image: string | null;
@@ -87,7 +88,7 @@ export interface TransferLeader {
     /** The Insider's vetted one-sentence read (served as `headline` since the
      *  card-contract rename; was `summary`/`gemma_summary`). */
     headline: string | null;
-    subject_type?: string | null;
+    subject_type?: 'player' | 'person' | null;
     updated_at: string | null;
     source_count: number;
     source_names: string[];

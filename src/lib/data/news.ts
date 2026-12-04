@@ -1,3 +1,9 @@
+export interface ArticleSource {
+    url?: string | null;
+    title?: string | null;
+    publisher?: string | null;
+}
+
 export interface NewsTimeScope {
     key: "daily";
     label: string;

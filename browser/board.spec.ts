@@ -8,7 +8,7 @@ for (const width of [1440, 390]) {
     await page.route('**/api/board?*', route => {
       calls.push(route.request().url());
       if (new URL(route.request().url()).searchParams.get('board') === 'transfers') {
-        return route.fulfill({ json: { rumors: [{ player_id: 177, player_name: 'Fixed player', team_id: 8, team_name: 'Denver', heat: 50, rank: 1, source_names: [] }] } });
+        return route.fulfill({ json: { rumors: [{ player_id: 177, player_name: 'Fixed person', subject_type: 'person', team_id: 8, team_name: 'Denver', heat: 50, rank: 1, source_names: [] }] } });
       }
       return route.fulfill({ json: { leaders: [{ id: 177, name: 'Fixed player', entity_type: 'player', rank: 1,
         image: null, team_logo: null, heat: 0, rating_score: 0, rating_rank: 0, headline: 'Fixed reading' }] } });
@@ -23,7 +23,10 @@ for (const width of [1440, 390]) {
       await tab.focus(); await page.keyboard.press('Enter');
       await expect(tab).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('.board h1')).toHaveText(name);
-      await expect(page.locator('.lb-name')).toHaveText('Fixed player');
+      await expect(page.locator('.lb-name')).toHaveText(name === 'Trades' ? 'Fixed person' : 'Fixed player');
+      if (name === 'Trades') {
+        await expect(page.getByRole('link', { name: 'Fixed person' })).toHaveAttribute('href', '/profile/nba/person/177-fixed-person?tab=transfers');
+      }
       expect(await page.locator('.board-field').evaluate(el => getComputedStyle(el, '::before').maskImage))
         .toContain(`engraving-${name === 'Trades' ? 'transfers' : name.toLowerCase()}-`);
       const state = await page.evaluate(() => ({ query: location.search, retained: history.state.retained }));

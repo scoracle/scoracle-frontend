@@ -77,15 +77,15 @@ export default function MomentumCard() {
     // The card and meta-card ring share the same score reader.
     const cardScore = createDeckScoreReader(ctx, useProfileReads(), "momentum");
     const ratingEvents = createMemo(() => (trends()?.entity_event_scores ?? [])
-        .filter(e => Number.isFinite(e.z))
+        .filter(e => Number.isFinite(e.z) && Number.isFinite(Date.parse(e.start_time)))
         .map(e => ({ t: Date.parse(e.start_time), v: e.z })).sort((a,b) => a.t-b.t));
     const measures = () => trends()?.measure_momentum ?? [];
     // Daily-averaged sentiment series (0-100), chronological.
     const sentimentSeries = createMemo(() => {
         const s = trends()?.entity_season_sentiment_series ?? [];
-        return [...s].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        return s.filter(v => Number.isFinite(v.sentiment_avg) && Number.isFinite(Date.parse(v.date)))
+            .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
     });
-    const isEmpty = () => !ratingEvents().length && !sentimentSeries().length && !measures().length && !verdict();
     const sentimentScore = (): number | null => {
         const vs = sentimentSeries();
         return vs.length ? Math.round(vs[vs.length - 1].sentiment_avg) : null;
@@ -98,22 +98,25 @@ export default function MomentumCard() {
     const generalSpark = createMemo(() => buildSpark(ratingEvents(), SPARK_W, SPARK_H, true));
     const sentimentSpark = createMemo(() => buildSpark(sentimentSeries().map((v) => ({ t: new Date(v.date).getTime(), v: v.sentiment_avg })), SPARK_W, SPARK_H));
     // One sparkline block: caps label + tier-colored line/dots + date range.
-    const sparkBlock = (label: string, color: string, s: Spark) => (<div class="trends-spark">
+    const sparkBlock = (label: string, color: () => string, series: () => Spark | null) => (<div class="trends-spark">
       <span class="card-micro-eyebrow trends-spark-label">{label}</span>
-      <svg class="trends-sparkline" viewBox={`0 0 ${s.W} ${s.H}`} width={s.W} height={s.H} aria-hidden="true">
+      <Show when={series()} keyed fallback={<span class="card-text-pending">No readings yet</span>}>
+      {s => <>
+      <svg class="trends-sparkline" viewBox={`0 0 ${s.W} ${s.H}`} width={s.W} height={s.H} role="img" aria-label={`${label}: ${s.dots.length} ${s.dots.length === 1 ? "reading" : "readings"}, ${s.startLabel} to ${s.endLabel}`}>
         <line class="trends-midline" x1={0} x2={s.W} y1={s.midY} y2={s.midY}/>
-        <polyline fill="none" stroke={color} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points={s.line}/>
+        <Show when={s.dots.length > 1}><polyline fill="none" stroke={color()} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points={s.line}/></Show>
         <For each={s.dots}>
-          {(p) => <circle cx={p.cx} cy={p.cy} r={1.9} fill={color} stroke="var(--bg-card)" stroke-width="1"/>}
+          {(p) => <circle cx={p.cx} cy={p.cy} r={1.9} fill={color()} stroke="var(--bg-card)" stroke-width="1"/>}
         </For>
       </svg>
       <div class="trends-axis">
         <span>{s.startLabel}</span>
         <span>{s.endLabel}</span>
       </div>
+      </>}
+      </Show>
     </div>);
     return (<Show when={trends() ?? momentumSummary()} fallback={<EmptyCard />}>
-      {(_d) => (<Show when={!isEmpty()} fallback={<EmptyCard />}>
           <Card id="momentum" as="article" aria-label="Trends" score={cardScore}>
             <p class="card-identifier">{trendsIdentifier()}</p>
             {/* One face (Scott, 2026-09-06): hook, then the sparklines, then
@@ -124,16 +127,8 @@ export default function MomentumCard() {
               <h2 class="card-hook">{verdict()!.headline}</h2>
             </Show>
             <div class="trends-card">
-              {/* keyed: the spark memos return a fresh object per recompute, and
-            sparkBlock reads it eagerly (plain props, not accessors). A non-keyed
-            <Show> only re-runs its child on falsy→truthy flips, so season/entity
-            changes left the SVG frozen on the first-rendered series. */}
-              <Show when={generalSpark()} keyed>
-                {(g) => sparkBlock("Game rating (z)", "currentColor", g)}
-              </Show>
-              <Show when={sentimentSpark()} keyed>
-                {(v) => sparkBlock("Vibe", tierColor(sentimentScore() ?? 50), v)}
-              </Show>
+              {sparkBlock("Scouting (game rating, z)", () => "currentColor", generalSpark)}
+              {sparkBlock("Vibe", () => tierColor(sentimentScore() ?? 50), sentimentSpark)}
             </div>
             <Show when={measures().length}><details><summary>Measurement changes since {measures()[0].prior_season}</summary>
               <ul><For each={measures()}>{m => <li>{m.label} ({m.measure}): {m.prior_z} → {m.z} z</li>}</For></ul>
@@ -142,6 +137,5 @@ export default function MomentumCard() {
               {(b) => <GemmaSummary text={b()} class="trends-verdict-blurb"/>}
             </Show>
           </Card>
-        </Show>)}
     </Show>);
 }

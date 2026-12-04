@@ -18,19 +18,14 @@ export function hasDeckContent(data: ProfileResults, mode: string, deck: Profile
         // a partial payload is a card with nothing to say, not a thrown read.
         case "transfers": {
             const transfers = data.transfers;
-            return !!(transfers?.headline || transfers?.wire_read || transfers?.transfers?.length);
+            return !!(transfers?.headline || transfers?.wire_read || transfers?.linked_entities?.length);
         }
         case "vibe": {
             const vibe = data.vibe;
             return vibe?.current != null;
         }
-        case "momentum": {
-            // Three sources, any one of which carries the card (MomentumCard.isEmpty).
-            const { momentum: trends, summary } = data;
-            const ratedEvents = (trends?.entity_event_scores ?? []).some(e => Number.isFinite(e.z));
-            const sentiment = (trends?.entity_season_sentiment_series?.length ?? 0) > 0;
-            return ratedEvents || !!trends?.measure_momentum?.length || sentiment || summary?.summary != null;
-        }
+        case "momentum":
+            return data.momentum != null || data.summary?.summary != null;
         case "sigil": {
             // The Oracle needs a drawn archetype, and the draw needs a score.
             const current = (data.sigil)?.current;

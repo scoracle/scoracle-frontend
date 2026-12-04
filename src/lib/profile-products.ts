@@ -9,8 +9,9 @@ import type { MomentumResponse } from './data/momentum';
 import type { MomentumSummaryResponse } from './data/momentum-summary';
 import type { SigilResponse } from './data/sigil';
 import { createProduct } from './product.ts';
+import type { ProfileEntityType } from './types';
 
-export function createProfileProducts(identity: { sport: string; type: string; id: string }, ctx?: ProfileContextValue, meta?: ResolvedMeta, section: 'profile' | 'breakdown' = 'profile') {
+export function createProfileProducts(identity: { sport: string; type: ProfileEntityType; id: string }, ctx?: ProfileContextValue, meta?: ResolvedMeta, section: 'profile' | 'breakdown' = 'profile') {
   const resources = {
     stats: createProduct<StatsResponse>(), report: createProduct<RatingResponse>(),
     transfers: createProduct<TransfersResponse>(),
@@ -19,7 +20,9 @@ export function createProfileProducts(identity: { sport: string; type: string; i
     comparisonStats: createProduct<StatsResponse>(), comparisonMeta: createProduct<ResolvedMeta>(),
   };
   type Key = keyof typeof resources;
-  const primary: Key[] = section === 'breakdown' ? ['stats'] : ['stats', 'report', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
+  const primary: Key[] = section === 'breakdown' ? ['stats'] : identity.type === 'person'
+    ? ['vibe', 'transfers']
+    : ['stats', 'report', 'transfers', 'vibe', 'momentum', 'summary', 'sigil'];
   const seasonal: Key[] = ['stats', 'report', 'momentum', 'summary', 'comparisonStats'];
   function load(key: Key) {
     const comparison = key === 'comparisonStats' || key === 'comparisonMeta';

@@ -30,8 +30,6 @@ const CYCLE_INTERVAL = 5000;
 const SWAP_HALF_MS = 450;
 const SWIPE_THRESHOLD = 50;
 function profileHref(entity: CrystalBallEntity): string {
-    if (entity.entity_type === 'person')
-        return `/profile/${entity.sport}/person/${entity.entity_id}`;
     return profilePath(entity.sport, entity.entity_type, entity.entity_id, { name: entity.name });
 }
 // ─── Component ──────────────────────────────────────────────────────────────

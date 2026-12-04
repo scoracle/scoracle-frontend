@@ -2,10 +2,11 @@ import { subscribeBoardSport } from "../lib/board-sport";
 import { imageUrl } from "../lib/utils/image-url";
 import { profilePath, parseProfilePath } from "../lib/utils/profile-url";
 import { registerDismissal } from "../lib/utils/dismissal";
+import { isProfileEntityType, type ProfileEntityType } from "../lib/types";
 
 export interface RecentEntity {
     sport: string;
-    type: "player" | "team";
+    type: ProfileEntityType;
     id: string;
     name: string;
     /** Headshot (players) or crest/logo (teams). Absent on legacy records or
@@ -21,7 +22,7 @@ function readRecents(): RecentEntity[] {
     try {
         const parsed = JSON.parse(window.localStorage.getItem(RECENTS_KEY) ?? "[]") as RecentEntity[];
         return Array.isArray(parsed) ? parsed.filter(item => item && ["nba", "nfl", "football"].includes(item.sport)
-            && ["player", "team"].includes(item.type) && typeof item.id === "string" && /^[1-9]\d*$/.test(item.id)
+            && isProfileEntityType(item.type) && typeof item.id === "string" && /^[1-9]\d*$/.test(item.id)
             && typeof item.name === "string" && item.name.trim()
             && (item.image === undefined || typeof item.image === "string")).slice(0, MAX_RECENTS) : [];
     }

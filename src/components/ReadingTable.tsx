@@ -21,7 +21,8 @@ export default function ReadingTable(props: { children?: JSX.Element; loading?: 
     const [ready, setReady] = createSignal(false);
     createEffect(() => { if (products.settled()) setReady(true); });
     const registryTabs = createMemo(() => CARD_REGISTRY.filter((t) => !t.showFor || t.showFor(ctx.type())));
-    const pending = (tab: ProfileTab) => deckProducts[tab].some(key => products.resources[key].state().status === 'pending');
+    const pending = (tab: ProfileTab) => registryTabs().some(t => t.id === tab)
+        && deckProducts[tab].some(key => products.resources[key].state().status === 'pending');
     const dealt = createMemo<ProfileTab[]>(previous => {
         const results = Object.fromEntries(Object.entries(data).map(([key, read]) => [key, read()]));
         return registryTabs().filter(tab => pending(tab.id)

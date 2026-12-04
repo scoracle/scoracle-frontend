@@ -6,7 +6,7 @@ import ProfileExperience from '../../../../islands/ProfileExperience';
 import LoadingCard from '../../../../components/LoadingCard';
 import { parseProfilePath, profilePath } from '../../../../lib/utils/profile-url';
 import { resolveEntityMeta } from '../../../../lib/data/entity-meta';
-import type { PlayerMeta, TeamMeta } from '../../../../lib/types';
+import { isStatEntityType, type EntityMetadata } from '../../../../lib/types';
 import { buildEntityBlurb } from '../../../../lib/utils/entity-blurb';
 import { deriveInitialTab, DEFAULT_TAB } from '../../../../lib/utils/profile-tabs';
 import { teamPalette } from '../../../../lib/utils/team-colors';
@@ -19,20 +19,20 @@ for (const key of ['season', 'rate', 'model', 'scope', 'vs']) {
   const value = Astro.url.searchParams.get(key);
   if (value) conditions.set(key, value);
 }
-if (conditions.size && deriveInitialTab(Astro.url.searchParams.get('tab') ?? undefined) === 'scouting') {
+if (isStatEntityType(parts.type) && conditions.size && deriveInitialTab(Astro.url.searchParams.get('tab') || 'scouting') === 'scouting') {
   return Astro.redirect(`${Astro.url.pathname.replace('/profile/', '/breakdown/')}?${conditions}`, 302);
 }
 const metaResponse = await readProduct(Astro.request, `${parts.sport}/${parts.type}/${parts.id}/meta`, env);
 if (!metaResponse.ok) {
   return new Response('Identity unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
 }
-const rawMeta = await metaResponse.json() as (PlayerMeta | TeamMeta) | null;
+const rawMeta = await metaResponse.json() as EntityMetadata | null;
 if (!rawMeta) return Astro.rewrite('/404');
 const identity = resolveEntityMeta(rawMeta, parts.sport, parts.type);
 const tab = deriveInitialTab(Astro.url.searchParams.get('tab') ?? undefined, Astro.url.searchParams.get('newsView') ?? Astro.url.searchParams.get('newsScope') ?? undefined);
 const canonical = profilePath(parts.sport, parts.type, parts.id, { name: identity.name, tab: tab === DEFAULT_TAB ? undefined : tab });
 const description = buildEntityBlurb({ name: identity.name, type: parts.type, sport: parts.sport, raw: identity.raw });
-const palette = teamPalette(rawMeta);
+const palette = teamPalette('primary_color' in rawMeta ? rawMeta : null);
 ---
 <SiteLayout title={`${identity.name} - Scoracle`} description={description} palette={palette} mainClass="profile-main" canonical={canonical} sport={parts.sport} entity={{ ...parts, name: identity.name, image: identity.photoUrl || identity.teamLogoUrl || undefined }}>
   <div class="profile-deck">

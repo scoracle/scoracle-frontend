@@ -15,7 +15,7 @@ import { createEffect, createMemo, createSignal, Show, For, onMount, on, untrack
 import { SPORTS } from "../lib/types";
 
 import type { VibeLeader, SigilLeader, TrendingLeader, TransferLeader, LeaderboardEntry } from "../lib/data/leaderboard";
-import type { AutocompleteEntity, TeamMeta } from "../lib/types";
+import type { AutocompleteEntity, ProfileEntityType, TeamMeta } from "../lib/types";
 import { tierColor, tierColorScore } from "../lib/utils/tier-color";
 import { transferStageLabel } from "../lib/utils/transfer-stage";
 
@@ -48,7 +48,7 @@ const METRIC_OPTIONS = [
     { value: "rating" as const, label: "Rating risers" },
 ];
 const SPORT_DISPLAY: Record<string, string> = Object.fromEntries(SPORTS.map((s) => [s.idLower, s.display]));
-function profileHref(sport: string, type: string, id: number, name: string, tab?: string): string {
+function profileHref(sport: string, type: ProfileEntityType, id: number, name: string, tab?: string): string {
     return profilePath(sport, type, id, { name, tab });
 }
 function stripTrailingAttribution(text: string | null | undefined, sourceNames?: readonly string[] | null): string | null {
@@ -284,8 +284,8 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
         if (d.kind === "transfers") {
             return (d.rows as TransferLeader[]).map((r) => ({
                 rank: r.rank,
-                key: `${r.player_id}:${r.team_id}`,
-                href: profileHref(s, "player", r.player_id, r.player_name, "transfers"),
+                key: `${r.subject_type ?? "player"}:${r.player_id}:${r.team_id}`,
+                href: profileHref(s, r.subject_type ?? "player", r.player_id, r.player_name, "transfers"),
                 avatar: r.player_image,
                 photo: true,
                 teamId: r.team_id,
@@ -443,7 +443,7 @@ export default function LeaderboardExplorer(props: { initialSearch: string }) {
     // echoing them here would just double the page's own chrome.
     const scopeLine = (): string => {
         const parts: (string | null)[] = [sportName()];
-        parts.push(board() === "transfers" || board() === "fantasy"
+        parts.push(board() === "transfers" ? "players & people" : board() === "fantasy"
             ? "players"
             : entityType() === "team" ? "teams" : "players");
         const b = board();

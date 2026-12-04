@@ -2,14 +2,14 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show }
 import Icon from './Icon';
 import { createProduct } from '../lib/product';
 import { parseEntities } from '../lib/data/parse-entities';
-import { getSportDisplay, type AutocompleteEntity } from '../lib/types';
+import { getSportDisplay, isProfileEntityType, type AutocompleteEntity, type EntityType } from '../lib/types';
 import { profilePath } from '../lib/utils/profile-url';
 import './SearchBar.css';
 
 interface SearchBarProps {
   storyNames?: string[];
   sport?: string;
-  entityType?: 'player' | 'team';
+  entityType?: EntityType;
   excludeId?: string;
   onPick?: (entity: AutocompleteEntity) => void;
   onSearchStart?: () => void;
@@ -33,10 +33,9 @@ export default function SearchBar(props: SearchBarProps) {
   });
   const placeholder = () => props.placeholder ?? (props.storyNames?.length ? `Whose story? Try ${props.storyNames[nameIndex() % props.storyNames.length]}` : 'Whose story?');
   const href = (entity: AutocompleteEntity) => {
-    if (entity.wikidata && (entity.id.startsWith('Q') || ['league','competition','venue'].includes(entity.type)))
-      return `https://www.wikidata.org/wiki/${entity.wikidata}`;
-    if (entity.type === 'person') return `/profile/${entity.sport}/person/${entity.id}`;
-    return profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id, { name: entity.name, section: props.section });
+    if (isProfileEntityType(entity.type) && !entity.id.startsWith('Q'))
+      return profilePath(entity.sport || props.sport || 'nba', entity.type, entity.id, { name: entity.name, section: props.section });
+    return `https://www.wikidata.org/wiki/${entity.wikidata}`;
   };
   let input!: HTMLInputElement;
   let anchor!: HTMLDivElement;

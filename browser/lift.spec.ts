@@ -105,7 +105,7 @@ test('lift: backdrop is visible, hit-testable, and sits over the tray but under 
 });
 
 test('lift: Escape and click-out both put the card down and return focus', async ({ page }) => {
-  await page.goto(aaron, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${aaron}?tab=scouting`, { waitUntil: 'domcontentloaded' });
   const before = page.url();
 
   // The lift is a reading posture, not a destination: no query params change.

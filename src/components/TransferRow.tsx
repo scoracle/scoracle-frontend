@@ -1,7 +1,7 @@
 import { imageUrl } from "../lib/utils/image-url";
 /**
  * TransferRow — one rumor row on the Insider's card. For a team the
- * counterparty is a player; for a player, a club. Links to the counterparty's
+ * counterparty is a player or person; for either, a club. Links to the counterparty's
  * profile, keeps the entity's mark (headshot/crest — Scott, 2026-08-21: the
  * one image the deck still carries), then Gemma's grounded summary via
  * <GemmaSummary> (source rides inline). Rows arrive heat-ranked but show no
@@ -10,16 +10,14 @@ import { imageUrl } from "../lib/utils/image-url";
 import { Show } from "solid-js";
 import type { TransferRumor } from "../lib/data/transfers";
 import { profilePath } from "../lib/utils/profile-url";
+import type { ProfileEntityType } from "../lib/types";
 import GemmaSummary from "./GemmaSummary";
 import "./content-cards.css";
 import "./TransfersCard.css";
-function counterpartyHref(sport: string, type: "player" | "team", id: number, name: string): string {
-    return profilePath(sport, type, id, { name });
-}
 export function TransferRow(props: {
     t: TransferRumor;
     sport: string;
-    counterpartyType: "player" | "team";
+    counterpartyType: ProfileEntityType;
 }) {
     const t = () => props.t;
     const isTeam = () => props.counterpartyType === "team";
@@ -31,7 +29,7 @@ export function TransferRow(props: {
         </Show>
       </span>
       <div class="transfers-main">
-        <a class="transfers-name" href={counterpartyHref(props.sport, props.counterpartyType, t().id, t().name)}>
+        <a class="transfers-name" href={profilePath(props.sport, props.counterpartyType, t().id, { name: t().name })}>
           {t().name}
         </a>
         <Show when={summary()}>

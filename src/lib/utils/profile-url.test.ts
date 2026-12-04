@@ -48,9 +48,9 @@ describe("profilePath", () => {
     expect(profilePath("nfl", "team", "42")).toBe("/profile/nfl/team/42");
   });
 
-  it("coerces unknown types to player and appends the tab param", () => {
-    expect(profilePath("nba", "coach", 1, { tab: "news" })).toBe(
-      "/profile/nba/player/1?tab=news",
+  it("preserves a person's identity and appends the tab param", () => {
+    expect(profilePath("football", "person", 12, { name: "Xabi Alonso", tab: "transfers" })).toBe(
+      "/profile/football/person/12-xabi-alonso?tab=transfers",
     );
   });
 });
@@ -67,6 +67,10 @@ describe("parseProfilePath", () => {
       type: "team",
       id: "9",
     });
+    expect(parseProfilePath("/profile/football/person/12-xabi-alonso")).toEqual({
+      sport: "football", type: "person", id: "12",
+    });
+    expect(parseProfilePath("/breakdown/football/person/12-xabi-alonso", "breakdown")).toBeNull();
   });
 
   it("rejects non-profile and malformed paths", () => {

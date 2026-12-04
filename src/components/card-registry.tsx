@@ -1,7 +1,7 @@
 /** Profile card order, presentation and declared conditions. */
 import type { JSX } from "solid-js";
 import type { ProfileTab } from "../lib/profile-context";
-import type { EntityType } from "../lib/types";
+import { isStatEntityType, type EntityType } from "../lib/types";
 import ScoutingCard from "./ScoutingCard";
 import TransfersCard from "./TransfersCard";
 import VibeCard from "./VibeCard";
@@ -23,8 +23,14 @@ export interface CardDef {
 }
 export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
     {
+        id: "vibe",
+        label: "Vibe",
+        body: () => <VibeReading />,
+    },
+    {
         id: "scouting",
         label: "Scouting",
+        showFor: isStatEntityType,
         body: () => <ScoutingCard />,
     },
     {
@@ -33,20 +39,17 @@ export const CARD_REGISTRY: ReadonlyArray<CardDef> = [
         body: () => <TransfersCard />,
     },
     {
-        id: "vibe",
-        label: "Vibe",
-        body: () => <VibeReading />,
-    },
-    {
         // One face (2026-09-06): hook → sparklines → verdict, always. The View
         // posture flip retired with its control.
         id: "momentum",
         label: "Momentum",
+        showFor: isStatEntityType,
         body: () => <MomentumCard />,
     },
     {
         id: "sigil",
         label: "Sigil",
+        showFor: isStatEntityType,
         body: () => <SigilCard />,
     },
 ];

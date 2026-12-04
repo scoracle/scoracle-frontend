@@ -1,6 +1,8 @@
+import type { ProfileEntityType } from '../types';
+
 export interface CrystalBallEntity {
   sport: 'nba' | 'nfl' | 'football';
-  entity_type: 'player' | 'team' | 'person';
+  entity_type: ProfileEntityType;
   entity_id: number;
   name: string | null;
   extreme: 'high' | 'low';

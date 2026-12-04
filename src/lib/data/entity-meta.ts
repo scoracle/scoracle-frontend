@@ -3,7 +3,7 @@ import { profilePath } from "../utils/profile-url";
 import type { SportMetaMaps } from "./entity-directory";
 import { getPositionGroup } from "../utils/position-groups";
 import { formatAgeFromDob, formatHeightForDisplay, formatWeightForDisplay } from "../utils/player-metrics";
-import type { EntityType, PlayerMeta, TeamMeta } from "../types";
+import type { EntityMetadata, EntityType, PersonMeta, PlayerMeta, ProfileEntityType, TeamMeta } from "../types";
 interface Detail {
     label: string;
     value: string;
@@ -12,14 +12,14 @@ export interface ResolvedMeta {
     name: string;
     subtitle: string;
     logoUrl: string;
-    /** Player headshot only — empty when the sport ships no photo (NBA/NFL). */
+    /** Player or person headshot, when provided. */
     photoUrl: string;
     /** Team crest — the player's team crest, or the team's own logo. */
     teamLogoUrl: string;
     details: Detail[];
     position?: string;
     positionGroup?: string;
-    raw: PlayerMeta | TeamMeta;
+    raw: EntityMetadata;
 }
 // ─── Detail builders ────────────────────────────────────────────────────────
 function formatDraft(year?: number, round?: number, pick?: number): string | null {
@@ -133,13 +133,26 @@ function resolveTeam(meta: TeamMeta, sport: string): ResolvedMeta {
     };
 }
 // ─── Query ──────────────────────────────────────────────────────────────────
-export function resolveEntityMeta(meta: PlayerMeta | TeamMeta, sport: string, type: EntityType): ResolvedMeta {
+export function resolveEntityMeta(meta: EntityMetadata, sport: string, type: ProfileEntityType): ResolvedMeta {
     if (type === "player") {
         return resolvePlayer(meta as PlayerMeta, sport);
     }
-    return resolveTeam(meta as TeamMeta, sport);
+    if (type === "team") {
+        return resolveTeam(meta as TeamMeta, sport);
+    }
+    const person = meta as PersonMeta;
+    const photoUrl = person.image || "";
+    return {
+        name: person.name,
+        subtitle: [person.position, person.team?.name].filter(Boolean).join(" · "),
+        logoUrl: photoUrl,
+        photoUrl,
+        teamLogoUrl: "",
+        details: [],
+        raw: person,
+    };
 }
-export function resolveFromMaps(maps: SportMetaMaps, sport: string, type: EntityType, id: string): ResolvedMeta | null {
+export function resolveFromMaps(maps: SportMetaMaps, sport: string, type: "player" | "team", id: string): ResolvedMeta | null {
     if (type === "player") {
         const meta = maps.players[id];
         return meta ? resolvePlayer(meta, sport, maps) : null;

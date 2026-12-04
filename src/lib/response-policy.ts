@@ -1,4 +1,5 @@
 import { isProfileSport, parseEntityIdParam, profilePath } from "./utils/profile-url";
+import { isProfileEntityType } from "./types";
 // Existing production CSP retained through the migration. The old serializer
 // required unsafe-eval; tighten separately after auditing the new runtime.
 const csp = [
@@ -33,7 +34,8 @@ function legacyProfileRedirect(url: URL): Response | undefined {
   const id = parseEntityIdParam(url.searchParams.get("id") ?? undefined);
   if (!isProfileSport(sport) || !id) return undefined;
 
-  const type = url.searchParams.get("type") === "team" ? "team" : "player";
+  const type = url.searchParams.get("type") ?? "player";
+  if (!isProfileEntityType(type)) return undefined;
   const rest = new URLSearchParams(url.searchParams);
   rest.delete("sport");
   rest.delete("type");
